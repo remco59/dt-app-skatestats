@@ -10,10 +10,9 @@ const nu = () => new Date()
 
 export const gebruiker = sqliteTable('gebruiker', {
   id: id(),
-  gebruikersnaam: text().notNull().unique(), // altijd in kleine letters
   voornaam: text().notNull(),
   achternaam: text().notNull(),
-  email: text().notNull().unique(), // altijd in kleine letters
+  email: text().notNull().unique(), // tevens de inlognaam; altijd in kleine letters
   emailGeverifieerd: integer('email_geverifieerd', { mode: 'boolean' }).notNull().default(false),
   wachtwoordHash: text('wachtwoord_hash').notNull(),
 })

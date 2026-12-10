@@ -1,4 +1,4 @@
-type Fout = { statusCode?: number, data?: { message?: string, data?: { velden?: Record<string, string>, nietBevestigd?: boolean, email?: string } } }
+type Fout = { statusCode?: number, data?: { message?: string, data?: { velden?: Record<string, string>, nietBevestigd?: boolean } } }
 
 /** Verstuurt een formulier en houdt bij of het bezig is en welke fouten er zijn. */
 export function useFormulier() {
@@ -6,6 +6,7 @@ export function useFormulier() {
   const melding = ref('')
   const velden = ref<Record<string, string>>({})
   const fout = ref<Fout>()
+  const antwoord = shallowRef<unknown>()
 
   /** Geeft true als het gelukt is. */
   async function verstuur(url: string, body: Record<string, unknown> = {}, method: 'POST' | 'PUT' = 'POST') {
@@ -15,7 +16,7 @@ export function useFormulier() {
     velden.value = {}
     fout.value = undefined
     try {
-      await $fetch<unknown>(url, { method, body })
+      antwoord.value = await $fetch<unknown>(url, { method, body })
       return true
     }
     catch (e) {
@@ -26,5 +27,5 @@ export function useFormulier() {
     }
     finally { bezig.value = false }
   }
-  return { bezig, melding, velden, fout, verstuur }
+  return { bezig, melding, velden, fout, antwoord, verstuur }
 }

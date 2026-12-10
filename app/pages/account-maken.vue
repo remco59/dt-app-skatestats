@@ -2,7 +2,7 @@
 // Scherm 1b: alles op één scherm, geboortedatum alleen bij Schaatser (K42)
 definePageMeta({ layout: 'smal', toegang: 'uitgelogd' })
 const { bezig, melding, velden, verstuur } = useFormulier()
-const f = reactive({ voornaam: '', achternaam: '', gebruikersnaam: '', email: '', wachtwoord: '', rollen: [] as Rol[], geboortedatum: '' })
+const f = reactive({ voornaam: '', achternaam: '', email: '', wachtwoord: '', rollen: [] as Rol[], geboortedatum: '' })
 const mailadres = useState('mailadres', () => '')
 
 async function maak() {
@@ -17,8 +17,7 @@ async function maak() {
   <form class="stapel" novalidate @submit.prevent="maak">
     <InvoerVeld v-model="f.voornaam" label="Voornaam" autocomplete="given-name" :fout="velden.voornaam" />
     <InvoerVeld v-model="f.achternaam" label="Achternaam" autocomplete="family-name" :fout="velden.achternaam" />
-    <InvoerVeld v-model="f.gebruikersnaam" label="Gebruikersnaam" autocomplete="username" autocapitalize="none" :fout="velden.gebruikersnaam" />
-    <InvoerVeld v-model="f.email" label="E-mail" type="email" autocomplete="email" :fout="velden.email" />
+    <InvoerVeld v-model="f.email" label="E-mail" type="email" autocomplete="username" :fout="velden.email" />
     <InvoerVeld v-model="f.wachtwoord" label="Wachtwoord (minimaal 8 tekens)" type="password" autocomplete="new-password" :fout="velden.wachtwoord" />
     <fieldset>
       <legend>Ik ben (één of meer)</legend>

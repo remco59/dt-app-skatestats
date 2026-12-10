@@ -23,5 +23,9 @@ Voor gebruik buiten ontwikkeling: kopieer `.env.example` naar `.env` en vul `NUX
 
 - Account maken met één of meer rollen, e-mailadres bevestigen, in- en uitloggen, wachtwoord herstellen
 - Van rol wisselen en een rol toevoegen
+- Als schaatser je SSR-profiel koppelen; resultaten worden elk uur opgehaald
+- Dashboard van de schaatser
 
-Met bronvermelding: wedstrijdresultaten komen straks van [SpeedskatingResults.com](https://speedskatingresults.com).
+Testen: `npm test`.
+
+Wedstrijdresultaten komen van [SpeedskatingResults.com](https://speedskatingresults.com).

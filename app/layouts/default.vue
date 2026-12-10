@@ -6,7 +6,7 @@ watch(() => route.fullPath, () => { open.value = false })
 
 // Onderdelen zonder `naar` zijn nog niet gebouwd.
 const MENU: Record<Rol, { tekst: string, naar?: string }[]> = {
-  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden' }, { tekst: 'Trainingen' }, { tekst: 'Doelen' }, { tekst: 'Mijn trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel' }],
+  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden' }, { tekst: 'Trainingen' }, { tekst: 'Doelen' }, { tekst: 'Mijn trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
   trainer: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Trainingen' }, { tekst: 'Nieuwe training' }, { tekst: 'Nieuwe wedstrijd' }, { tekst: 'Schaatser uitnodigen' }],
   supporter: [{ tekst: 'Mijn favorieten', naar: '/' }, { tekst: 'Zoeken' }],
 }

@@ -5,7 +5,6 @@ import { gebruiker, schaatser, supporter, trainer } from '../../database/schema'
 const vorm = z.object({
   voornaam: zTekst(),
   achternaam: zTekst(),
-  gebruikersnaam: zTekst(30).toLowerCase().regex(/^[a-z0-9._-]{3,30}$/, '3 tot 30 letters, cijfers, punten of streepjes.'),
   email: zEmail,
   wachtwoord: zWachtwoord,
   rollen: z.array(z.enum(ROLLEN)).min(1, 'Kies minstens één rol.').transform(r => [...new Set(r)]),
@@ -21,18 +20,15 @@ export default defineEventHandler(async (event) => {
     if (!u.success) throw veldFout({ geboortedatum: u.error.issues[0]!.message })
   }
   const db = useDb()
-  if (db.select().from(gebruiker).where(eq(gebruiker.gebruikersnaam, v.gebruikersnaam)).get())
-    throw veldFout({ gebruikersnaam: 'Deze gebruikersnaam is al bezet.' })
-
   const wachtwoordHash = await hashPassword(v.wachtwoord)
   // Bestaat het e-mailadres al, dan vertellen we dat alleen aan de eigenaar van dat adres, niet op het scherm.
   const bestaand = db.select().from(gebruiker).where(eq(gebruiker.email, v.email)).get()
   if (bestaand) {
-    stuurMail(v.email, 'Je hebt al een account', `Iemand probeerde met dit e-mailadres een account te maken, maar je hebt er al een. Je gebruikersnaam is ${bestaand.gebruikersnaam}.`)
+    stuurMail(v.email, 'Je hebt al een account', `Iemand probeerde met dit e-mailadres een account te maken, maar je hebt er al een. Je kunt gewoon inloggen, of een nieuw wachtwoord aanvragen.`)
     return { ok: true }
   }
   const nieuw = db.transaction((tx) => {
-    const g = tx.insert(gebruiker).values({ gebruikersnaam: v.gebruikersnaam, voornaam: v.voornaam, achternaam: v.achternaam, email: v.email, wachtwoordHash }).returning().get()
+    const g = tx.insert(gebruiker).values({ voornaam: v.voornaam, achternaam: v.achternaam, email: v.email, wachtwoordHash }).returning().get()
     if (v.rollen.includes('schaatser')) tx.insert(schaatser).values({ gebruikerId: g.id, geboortedatum: v.geboortedatum! }).run()
     if (v.rollen.includes('trainer')) tx.insert(trainer).values({ gebruikerId: g.id }).run()
     if (v.rollen.includes('supporter')) tx.insert(supporter).values({ gebruikerId: g.id }).run()
