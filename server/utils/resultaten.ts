@@ -64,7 +64,7 @@ export async function haalResultaten(ssrId: string, schaatsers: number[]) {
   for (const id of schaatsers) {
     // Tijdens het ophalen kan iemand een ander profiel hebben gekozen.
     const nog = db.select().from(schaatser).where(and(eq(schaatser.gebruikerId, id), eq(schaatser.ssrSkaterId, ssrId))).get()
-    if (nog) aantal += verwerkResultaten(db, id, resultaten)
+    if (nog) aantal += metHerberekening(db, id, () => verwerkResultaten(db, id, resultaten))
   }
   return aantal
 }

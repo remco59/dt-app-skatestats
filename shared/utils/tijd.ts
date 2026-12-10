@@ -29,8 +29,10 @@ export function leesTijd(invoer: string): number | undefined {
   return Number(m[1] ?? 0) * 6000 + sec * 100 + Number(m[3]!.padEnd(2, '0'))
 }
 
-/** De datum van vandaag als JJJJ-MM-DD. */
-export function vandaag(): string {
-  const d = new Date()
+/** Een moment als JJJJ-MM-DD. */
+export function datumVan(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
+
+/** De datum van vandaag als JJJJ-MM-DD. */
+export const vandaag = () => datumVan(new Date())

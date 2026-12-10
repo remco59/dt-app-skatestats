@@ -7,6 +7,8 @@ import * as schema from '../server/database/schema'
 import { verwerkResultaten } from '../server/utils/resultaten'
 import { leesSsrLink, leesSsrTijd, zoekAchternamen } from '../server/utils/ssr'
 import { beantwoordVraag, wijzigKoppeling } from '../server/utils/ritten'
+import { basisPerAfstand, berekenRealistisch, haalRealistisch, metHerberekening } from '../server/utils/doelen'
+import { berekenBasis, eindeSeizoen, realistischeTijd, seizoen } from '../shared/utils/realistisch'
 import { leesTijd, toonDatum, toonTijd, toonVerschil } from '../shared/utils/tijd'
 import { berekenRondes, meetpunten } from '../shared/utils/verval'
 
@@ -116,4 +118,43 @@ test('koppeling wijzigen en losmaken', () => {
   assert.equal(wijzigKoppeling(db, terug, 999), undefined)
   assert.equal(wijzigKoppeling(db, terug, 1), 1)
   assert.deepEqual(ritten(db).map(r => [r.naam, r.status]), [['Gepland', 'gereden']])
+})
+
+test('regel B: seizoenen, verbetering en realistische tijd', () => {
+  assert.equal(seizoen('2026-06-30'), 2025)
+  assert.equal(seizoen('2026-07-01'), 2026)
+  assert.equal(eindeSeizoen('2026-12-10'), '2027-06-30')
+  // 1:20.80 twee seizoenen geleden, nu 1:18.40: 1,20 s sneller per seizoen. Het seizoen ertussen telt niet mee.
+  const b = berekenBasis([{ datum: '2024-11-01', tijd: 8080 }, { datum: '2024-12-01', tijd: 8200 }, { datum: '2025-11-01', tijd: 7990 }, { datum: '2026-11-01', tijd: 7840 }])
+  assert.deepEqual(b, { beste: 7840, verbetering: 120 })
+  assert.equal(realistischeTijd(1000, b, '2026-12-10', null), 7720) // zonder doel: 1 seizoen
+  assert.equal(realistischeTijd(1000, b, '2026-12-10', '2027-02-28'), 7814) // met doel: 80 dagen
+  assert.equal(realistischeTijd(1000, b, '2026-12-10', '2026-12-10'), 7840)
+  // langzamer geworden: de realistische tijd is langzamer dan de beste tijd
+  assert.equal(realistischeTijd(1000, berekenBasis([{ datum: '2025-11-01', tijd: 7800 }, { datum: '2026-11-01', tijd: 7900 }]), '2026-12-10', null), 7900)
+  assert.deepEqual(berekenBasis([{ datum: '2026-11-01', tijd: 7840 }]), { beste: 7840, verbetering: null })
+  assert.equal(realistischeTijd(1000, { beste: 7840, verbetering: 4000 }, '2026-12-10', null), null)
+})
+test('realistisch doel: opslaan, opnieuw berekenen en verlopen doel', () => {
+  const db = maakDb()
+  const opgeslagen = () => db.select().from(schema.realistischDoel).all().map(r => [r.doelId, r.realistischeTijd, r.berekendTot])
+  const gereden = (datum: string, eindtijd: number) => db.insert(schema.rit).values(eigen({ status: 'gereden' as const, datum, eindtijd })).run()
+  const haal = (nu: string) => haalRealistisch(db, 1, 1000, basisPerAfstand(db, 1), nu)
+  gereden('2025-11-01', 7960)
+  assert.equal(haal('2026-12-10'), null)
+  gereden('2026-11-01', 7840)
+  assert.equal(haal('2026-12-10'), 7720)
+  assert.equal(haal('2026-12-11'), 7720) // de opgeslagen berekening
+  assert.deepEqual(opgeslagen(), [[null, 7720, '2027-06-30']])
+  db.insert(schema.doel).values({ schaatserId: 1, afstand: 1000, doeltijd: 7700, einddatum: '2027-02-28' }).run()
+  assert.equal(berekenRealistisch(db, 1, 1000, undefined, '2026-12-10'), 7814)
+  assert.equal(haal('2026-12-10'), 7814)
+  assert.equal(haal('2027-03-01'), 7720) // doel voorbij: weer tot het einde van het seizoen
+  assert.equal(haal('2027-07-02'), 7720)
+  assert.deepEqual(opgeslagen().at(-1), [null, 7720, '2028-06-30']) // nieuw seizoen: nieuwe berekening
+  const aantal = opgeslagen().length
+  metHerberekening(db, 1, () => {}) // niets veranderd
+  assert.equal(opgeslagen().length, aantal)
+  metHerberekening(db, 1, () => db.delete(schema.rit).run())
+  assert.equal(haal('2027-07-02'), null)
 })

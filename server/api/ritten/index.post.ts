@@ -19,12 +19,12 @@ export default defineEventHandler(async (event) => {
   if (v.status === 'gereden') {
     eindtijd = leesTijd(v.eindtijd ?? '') ?? null
     if (!eindtijd) throw veldFout({ eindtijd: 'Vul een tijd in, bijvoorbeeld 1:18.40.' })
-    // Sneller dan 5 seconden per 100 m kan niemand; dan is er waarschijnlijk iets verkeerd getypt.
-    if (eindtijd < v.afstand * 5) throw veldFout({ eindtijd: `Deze tijd is te snel voor ${v.afstand} m.` })
+    if (eindtijd < snelste(v.afstand)) throw veldFout({ eindtijd: `Deze tijd is te snel voor ${v.afstand} m.` })
   }
-  const r = useDb().insert(rit).values({
+  const db = useDb()
+  const r = metHerberekening(db, g.id, () => db.insert(rit).values({
     schaatserId: g.id, aangemaaktDoor: g.id, naam: v.naam, afstand: v.afstand, datum: v.datum, locatie: v.locatie || null,
     bron: 'handmatig', status: v.status, eindtijd,
-  }).returning().get()
+  }).returning().get())
   return { id: r.id }
 })

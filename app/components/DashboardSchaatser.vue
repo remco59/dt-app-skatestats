@@ -17,13 +17,14 @@ if (error.value?.statusCode === 401) await navigateTo('/inloggen')
           <thead><tr><th scope="col">Afstand</th><th scope="col">Doel</th><th scope="col">Beste</th></tr></thead>
           <tbody>
             <tr v-for="a in data.afstanden" :key="a.afstand">
-              <th scope="row">{{ a.afstand }} m</th>
+              <th scope="row"><NuxtLink :to="`/doelen/${a.afstand}`">{{ a.afstand }} m</NuxtLink></th>
               <td class="tijd zacht">{{ a.doel ? toonTijd(a.doel) : '–' }}</td>
               <td class="tijd">{{ a.beste ? toonTijd(a.beste) : '–' }}</td>
             </tr>
           </tbody>
         </table>
         <p v-else class="zacht">Nog geen resultaten of doelen.</p>
+        <NuxtLink to="/doelen">Alle doelen</NuxtLink>
       </section>
       <section class="trainingen">
         <h2>Mijn open trainingen</h2>
