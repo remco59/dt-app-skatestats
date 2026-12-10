@@ -5,7 +5,8 @@ const id = Number(route.params.id)
 const { data: t, refresh } = await useFetch(`/api/trainingen/${id}`, { key: `training-${id}` })
 const week = useState<string>('trainingsweek')
 const toonWeek = () => { if (t.value) week.value = maandagVan(t.value.datum) }
-onMounted(toonWeek) // de lijst ernaast (of waar je naar terugkeert) hoort bij deze training te passen
+// De lijst ernaast hoort bij deze training te passen. Pas na het opstarten: daarvoor geeft Nuxt de oude week terug.
+onNuxtReady(toonWeek)
 
 const formulier = ref<'planning' | 'bewerken' | 'kopie' | 'verwijderen'>()
 const { melding, verstuur } = useFormulier()

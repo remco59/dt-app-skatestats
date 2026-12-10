@@ -10,7 +10,7 @@ type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 export type Inhoud = { naam: string, omschrijving: string, onderdelen: Onderdeel[] }
 
 export function onderdelenVan(db: Db, trainingId: number): Onderdeel[] {
-  return db.select({ naam: trainingsonderdeel.naam, herhalingen: trainingsonderdeel.herhalingen, afstandM: trainingsonderdeel.afstandM, duurS: trainingsonderdeel.duurS, rustS: trainingsonderdeel.rustS })
+  return db.select({ naam: trainingsonderdeel.naam, herhalingen: trainingsonderdeel.herhalingen, afstandM: trainingsonderdeel.afstandM, duurS: trainingsonderdeel.duurS, rustS: trainingsonderdeel.rustS, rustM: trainingsonderdeel.rustM })
     .from(trainingsonderdeel).where(eq(trainingsonderdeel.trainingId, trainingId)).orderBy(asc(trainingsonderdeel.volgnummer)).all()
 }
 function zetOnderdelen(tx: Tx, trainingId: number, onderdelen: Onderdeel[]) {

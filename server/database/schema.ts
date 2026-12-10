@@ -141,7 +141,8 @@ export const trainingsonderdeel = sqliteTable('trainingsonderdeel', {
   herhalingen: integer(),
   afstandM: integer('afstand_m'),
   duurS: integer('duur_s'),
-  rustS: integer('rust_s'),
+  rustS: integer('rust_s'), // rust is een tijd of een afstand (K57), nooit allebei
+  rustM: integer('rust_m'),
 }, () => [check('onderdeel_afstand_of_duur', sql`afstand_m is null or duur_s is null`)])
 
 export const trainingstoewijzing = sqliteTable('trainingstoewijzing', {

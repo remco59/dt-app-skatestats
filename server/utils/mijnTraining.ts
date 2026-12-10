@@ -27,8 +27,9 @@ const zGetal = (max: number) => z.int().min(1).max(max).nullable()
 export const zInhoud = {
   naam: zTekst(80),
   omschrijving: z.string().trim().max(1000, 'Maximaal 1000 tekens.').default(''),
-  onderdelen: z.array(z.object({ naam: zTekst(80), herhalingen: zGetal(999), afstandM: zGetal(100000), duurS: zGetal(60000), rustS: zGetal(60000) })
-    .refine(o => !(o.afstandM && o.duurS), 'Kies een afstand of een duur.')).max(30, 'Maximaal 30 onderdelen.'),
+  onderdelen: z.array(z.object({ naam: zTekst(80), herhalingen: zGetal(999), afstandM: zGetal(100000), duurS: zGetal(60000), rustS: zGetal(60000), rustM: zGetal(100000) })
+    .refine(o => !(o.afstandM && o.duurS), 'Kies een afstand of een duur.')
+    .refine(o => !(o.rustS && o.rustM), 'Kies rust als tijd of als afstand.')).max(30, 'Maximaal 30 onderdelen.'),
 }
 export const zPlanning = {
   datum: z.iso.date('Kies een datum.').refine(d => d >= '2000-01-01' && d <= plusDagen(vandaag(), 730), 'Kies een datum binnen 2 jaar.'),

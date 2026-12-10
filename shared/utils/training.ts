@@ -1,4 +1,4 @@
-export type Onderdeel = { naam: string, herhalingen: number | null, afstandM: number | null, duurS: number | null, rustS: number | null }
+export type Onderdeel = { naam: string, herhalingen: number | null, afstandM: number | null, duurS: number | null, rustS: number | null, rustM: number | null }
 
 /** Seconden naar leesbaar: 120 wordt "2 min", 90 wordt "1:30 min", 45 wordt "45 s". */
 export function toonDuur(s: number): string {
@@ -17,5 +17,6 @@ export function leesDuur(invoer: string): number | undefined {
 export function toonOnderdeel(o: Onderdeel): string {
   const stuk = o.afstandM ? `${o.afstandM} m` : o.duurS ? toonDuur(o.duurS) : ''
   const kern = o.herhalingen ? (stuk ? `${o.herhalingen} x ${stuk}` : `${o.herhalingen} x`) : stuk
-  return [kern, o.rustS ? `${toonDuur(o.rustS)} rust` : ''].filter(Boolean).join(', ')
+  const rust = o.rustS ? toonDuur(o.rustS) : o.rustM ? `${o.rustM} m` : ''
+  return [kern, rust ? `${rust} rust` : ''].filter(Boolean).join(', ')
 }

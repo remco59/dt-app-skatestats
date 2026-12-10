@@ -1,0 +1,1 @@
+ALTER TABLE `trainingsonderdeel` ADD `rust_m` integer;
