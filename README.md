@@ -27,6 +27,8 @@ Voor gebruik buiten ontwikkeling: kopieer `.env.example` naar `.env` en vul `NUX
 - Dashboard van de schaatser
 - Wedstrijden: inplannen, zelf een resultaat invoeren, tussentijden en verval, en resultaten aan een geplande wedstrijd koppelen
 - Trainers: schaatsers uitnodigen met een link of QR-code, meekijken, en trainingen en wedstrijden inplannen
+- Openbaar profiel per schaatser (/s/naam-nummer), zoeken zonder account, privacy-instellingen
+- Supporters: favorieten volgen en hun wedstrijden bekijken
 - Trainingen per week: maken, herhalen, afvinken, en templates
 - Doelen per afstand, met een realistische tijd (een eigen, niet gevalideerde schatting)
 

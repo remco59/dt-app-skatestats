@@ -21,9 +21,10 @@ async function zoeken() {
   }
   else ander.value = true
 }
-async function ditBenIk(id: number) {
+async function ditBenIk(id: number, land: string) {
   gekozen.value = id
-  if (await kies.verstuur('/api/ssr/profiel', { skaterId: id }, 'PUT')) klaar.value = kies.antwoord.value as { aantal: number | null }
+  // Het land komt van SSR; het is pas openbaar als de schaatser dat aanzet (14).
+  if (await kies.verstuur('/api/ssr/profiel', { skaterId: id, land: /^[A-Z]{3}$/.test(land) ? land : null }, 'PUT')) klaar.value = kies.antwoord.value as { aantal: number | null }
 }
 function later() {
   localStorage.setItem('ssr-later', '1')
@@ -66,7 +67,7 @@ onMounted(() => { if (profiel.value && !profiel.value.ssrSkaterId) zoeken() })
               <strong>{{ s.naam }}</strong>
               <p class="zacht">{{ [s.land, s.geslacht, s.categorie && `categorie ${s.categorie}`].filter(Boolean).join(' · ') }}</p>
             </div>
-            <button class="knop" :disabled="kies.bezig.value" @click="ditBenIk(s.id)">{{ kies.bezig.value && gekozen === s.id ? 'Ophalen…' : 'Dit ben ik' }}</button>
+            <button class="knop" :disabled="kies.bezig.value" @click="ditBenIk(s.id, s.land)">{{ kies.bezig.value && gekozen === s.id ? 'Ophalen…' : 'Dit ben ik' }}</button>
           </li>
         </ul>
         <p v-if="!ander">Staat je naam er niet bij? <button class="link" @click="ander = true">Zoek op een andere naam</button></p>

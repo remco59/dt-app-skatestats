@@ -216,3 +216,25 @@ test('uitnodiging: eenmalig, weigeren, verlopen, en opnieuw koppelen', () => {
   assert.equal(beantwoordUitnodiging(db, nieuw(), 1, true), 'ok') // nieuwe koppeling, de oude blijft staan
   assert.deepEqual([trainersVan(db, 1).nu.length, trainersVan(db, 1).eerder.length], [1, 1])
 })
+
+test('openbaar profiel: standaard alleen resultaten, de rest na aanzetten', async () => {
+  const { openbaarProfiel, zetInstellingen, zoekSchaatsers } = await import('../server/utils/profiel')
+  const { slugVan, idUitSlug } = await import('../shared/utils/profiel')
+  assert.equal(slugVan('Anna de Vriés', 12), 'anna-de-vries-12')
+  assert.equal(idUitSlug('anna-de-vries-12'), 12)
+  assert.equal(idUitSlug('anna'), undefined)
+  const db = maakDb()
+  db.insert(schema.rit).values(eigen({ status: 'gereden', eindtijd: 7840 })).run()
+  db.insert(schema.rit).values(eigen({ status: 'gepland', datum: '2099-01-01' })).run()
+  db.insert(schema.doel).values({ schaatserId: 1, afstand: 1000, doeltijd: 7700, einddatum: '2099-01-01' }).run()
+  assert.equal(openbaarProfiel(db as never, 1), undefined, 'onbevestigd account is niet openbaar')
+  db.update(schema.gebruiker).set({ emailGeverifieerd: true }).run()
+  let p = openbaarProfiel(db as never, 1)!
+  assert.equal(p.resultaten.length, 1, 'alleen gereden ritten')
+  assert.deepEqual([p.afstanden[0]!.doel, p.geboortedatum, p.trainers.length], [null, null, 0])
+  zetInstellingen(db as never, 1, { doeltijd: true, realistische_tijd: false, geboortedatum: true, land: false, trainer: false })
+  p = openbaarProfiel(db as never, 1)!
+  assert.deepEqual([p.afstanden[0]!.doel, p.geboortedatum], [7700, '2000-01-01'])
+  assert.equal(zoekSchaatsers(db as never, 'a b').length, 1)
+  assert.equal(zoekSchaatsers(db as never, 'x').length, 0)
+})

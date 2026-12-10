@@ -6,9 +6,9 @@ watch(() => route.fullPath, () => { open.value = false })
 
 // Onderdelen zonder `naar` zijn nog niet gebouwd.
 const MENU: Record<Rol, { tekst: string, naar?: string, ook?: string }[]> = {
-  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen', naar: '/trainingen' }, { tekst: 'Doelen', naar: '/doelen' }, { tekst: 'Mijn trainers', naar: '/mijn-trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
+  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen', naar: '/trainingen' }, { tekst: 'Doelen', naar: '/doelen' }, { tekst: 'Mijn trainers', naar: '/mijn-trainers' }, { tekst: 'Privacy-instellingen', naar: '/privacy' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
   trainer: [{ tekst: 'Dashboard', naar: '/', ook: '/trainer/schaatsers' }, { tekst: 'Trainingen', naar: '/trainer/trainingen' }, { tekst: 'Nieuwe training', naar: '/trainer/nieuwe-training' }, { tekst: 'Nieuwe wedstrijd', naar: '/trainer/nieuwe-wedstrijd' }, { tekst: 'Schaatser uitnodigen', naar: '/trainer/uitnodigen' }],
-  supporter: [{ tekst: 'Mijn favorieten', naar: '/' }, { tekst: 'Zoeken' }],
+  supporter: [{ tekst: 'Mijn favorieten', naar: '/', ook: '/s' }, { tekst: 'Zoeken', naar: '/zoeken' }],
 }
 
 async function wissel(rol: Rol) {
@@ -50,10 +50,20 @@ async function uitloggen() {
     </nav>
     <main><slot /></main>
   </div>
+  <!-- Gasten (zonder account) zien alleen het merk en Inloggen (17a-d). -->
+  <div v-else class="gast">
+    <header class="balk">
+      <NuxtLink to="/zoeken" class="merk">SkateStats</NuxtLink>
+      <NuxtLink to="/inloggen" class="knop tweede inlog">Inloggen</NuxtLink>
+    </header>
+    <main><slot /></main>
+  </div>
 </template>
 
 <style scoped>
 .klein { font-size: .85rem; }
+.gast main { max-width: 52rem; margin: 0 auto; }
+.inlog { width: auto; padding: .45rem 1rem; }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .merk { font-size: 1.25rem; color: var(--tekst); text-decoration: none; }
 .balk { display: flex; justify-content: space-between; align-items: center; padding: .6rem 1.25rem; border-bottom: 4px solid var(--accent); }
@@ -75,7 +85,7 @@ li > .router-link-exact-active, li > .actief { background: var(--accent); color:
 .uit { align-self: start; margin-top: auto; background: none; border: 0; padding: .55rem .75rem; cursor: pointer; font-weight: 600; }
 @media (min-width: 56rem) {
   .raam { display: grid; grid-template-columns: 15rem 1fr; min-height: 100dvh; }
-  .balk { display: none; }
+  .raam .balk { display: none; }
   nav { display: flex; position: sticky; top: 0; height: 100dvh; overflow-y: auto; border-right: 1px solid var(--lijn); }
   nav > .merk { display: block; }
   main { padding: 2rem 2.5rem; }

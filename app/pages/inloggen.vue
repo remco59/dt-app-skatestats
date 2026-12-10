@@ -31,4 +31,5 @@ async function inloggen() {
     <NuxtLink to="/account-maken" class="knop tweede">Account maken</NuxtLink>
   </form>
   <NuxtLink to="/wachtwoord-vergeten">Wachtwoord vergeten?</NuxtLink>
+  <NuxtLink to="/zoeken">Zoek een schaatser</NuxtLink>
 </template>
