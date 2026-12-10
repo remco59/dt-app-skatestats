@@ -1,0 +1,49 @@
+/* SkateStats: sportief, elektrisch blauw, Archivo (ADR-023). Licht en donker volgen het apparaat. */
+:root {
+  color-scheme: light dark;
+  --achtergrond: #ffffff;
+  --vlak: #f1f3f7;
+  --tekst: #0b0d12;
+  --zacht: #565d6b;
+  --lijn: #ccd2dd;
+  --rand: #767e8d;
+  --accent: #0a47ff;
+  --op-accent: #ffffff;
+  --accent-tekst: #0a47ff;
+  --fout: #c01525;
+  --straal: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --achtergrond: #0b0d12;
+    --vlak: #171b24;
+    --tekst: #f4f6fb;
+    --zacht: #a4adbd;
+    --lijn: #2c3341;
+    --rand: #7a8498;
+    --accent: #2f63ff;
+    --accent-tekst: #7fa0ff;
+    --fout: #ff7d87;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--achtergrond); color: var(--tekst); font: 400 1rem/1.5 'Archivo Variable', system-ui, sans-serif; }
+h1, h2, .merk { font-stretch: 125%; font-weight: 800; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent-tekst); font-weight: 600; text-underline-offset: 3px; }
+input, button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent-tekst); outline-offset: 2px; }
+
+.stapel { display: flex; flex-direction: column; gap: 1rem; }
+.zacht { color: var(--zacht); }
+.fout { color: var(--fout); font-weight: 600; font-size: .9rem; }
+.knop { display: block; width: 100%; padding: .8rem 1rem; border: 2px solid var(--accent); border-radius: var(--straal); background: var(--accent); color: var(--op-accent); font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.knop:hover { filter: brightness(1.1); }
+.knop:disabled { opacity: .55; cursor: default; }
+.knop.tweede { background: none; border-color: var(--rand); color: var(--tekst); }
+.keuze { display: flex; gap: .6rem; align-items: center; padding: .3rem 0; cursor: pointer; }
+.keuze input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0; font-weight: 600; font-size: .9rem; margin-bottom: .2rem; }

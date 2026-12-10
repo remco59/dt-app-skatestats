@@ -1,0 +1,27 @@
+# SkateStats
+
+App waarmee schaatsers en trainers resultaten, doelen en trainingen bijhouden. Proof of concept voor Digitale Technologie 1.
+
+Gemaakt met Nuxt 4, TypeScript, Drizzle en SQLite.
+
+## Starten
+
+Nodig: Node 24.15 of nieuwer.
+
+```
+npm install
+npm run dev
+```
+
+Open daarna http://localhost:3000. De database komt vanzelf in `data/`.
+
+E-mails worden niet echt verstuurd. De links om je account te bevestigen of je wachtwoord te herstellen staan in de terminal.
+
+Voor gebruik buiten ontwikkeling: kopieer `.env.example` naar `.env` en vul `NUXT_APP_SECRET` in.
+
+## Wat werkt
+
+- Account maken met één of meer rollen, e-mailadres bevestigen, in- en uitloggen, wachtwoord herstellen
+- Van rol wisselen en een rol toevoegen
+
+Met bronvermelding: wedstrijdresultaten komen straks van [SpeedskatingResults.com](https://speedskatingresults.com).
