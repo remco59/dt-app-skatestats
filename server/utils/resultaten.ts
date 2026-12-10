@@ -28,7 +28,7 @@ export function verwerkResultaten(db: BetterSQLite3Database<typeof schema>, scha
       const kandidaten = ritten.filter(x => !x.ssrRitId && zelfde(x))
       const [kandidaat] = kandidaten
       if (kandidaat?.status === 'gepland' && kandidaten.length === 1 && nieuw.filter(zelfde).length === 1) {
-        tx.update(rit).set(ssr).where(eq(rit.id, kandidaat.id)).run()
+        tx.update(rit).set({ ...ssr, ssrNaam: r.naam, wasStatus: 'gepland' }).where(eq(rit.id, kandidaat.id)).run()
       }
       else {
         tx.insert(rit).values({ ...ssr, schaatserId, aangemaaktDoor: schaatserId, naam: r.naam, datum: r.datum, afstand: r.afstand, locatie: r.locatie || null, mogelijkZelfdeAlsId: kandidaat?.id }).run()

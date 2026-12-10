@@ -15,6 +15,13 @@
       "when": 1796911631260,
       "tag": "0001_email_als_inlognaam",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796912018125,
+      "tag": "0002_koppeling_ongedaan",
+      "breakpoints": true
     }
   ]
 }

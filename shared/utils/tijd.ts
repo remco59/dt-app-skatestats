@@ -14,3 +14,23 @@ export function toonDatum(datum: string, metDag = false): string {
   const dag = metDag ? `${DAGEN[new Date(Date.UTC(j, m - 1, d)).getUTCDay()]} ` : ''
   return `${dag}${d} ${MAANDEN[m - 1]}${j === new Date().getFullYear() ? '' : ` ${j}`}`
 }
+
+/** Verschil in honderdsten met teken: 120 wordt "+1.20". */
+export function toonVerschil(h: number): string {
+  return `${h > 0 ? '+' : h < 0 ? '-' : ''}${toonTijd(Math.abs(h))}`
+}
+
+/** Ingetypte tijd naar honderdsten. Accepteert 1:18.40, 1.18,40, 39.20 en 39,2. */
+export function leesTijd(invoer: string): number | undefined {
+  const m = /^(?:(\d{1,2})[:.])?(\d{1,2})[.,](\d{1,2})$/.exec(invoer.trim())
+  if (!m) return
+  const sec = Number(m[2])
+  if (m[1] !== undefined && sec > 59) return
+  return Number(m[1] ?? 0) * 6000 + sec * 100 + Number(m[3]!.padEnd(2, '0'))
+}
+
+/** De datum van vandaag als JJJJ-MM-DD. */
+export function vandaag(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

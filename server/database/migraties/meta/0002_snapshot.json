@@ -1,0 +1,1233 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "4e0d4cef-c508-440f-9eb9-5f5c11d28b3f",
+  "prevId": "50032314-fc42-4912-8a1b-1d4e673dde23",
+  "tables": {
+    "doel": {
+      "name": "doel",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "afstand": {
+          "name": "afstand",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "doeltijd": {
+          "name": "doeltijd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "einddatum": {
+          "name": "einddatum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "doel_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "doel_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "doel",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "gebruiker": {
+      "name": "gebruiker",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "voornaam": {
+          "name": "voornaam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "achternaam": {
+          "name": "achternaam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email_geverifieerd": {
+          "name": "email_geverifieerd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "wachtwoord_hash": {
+          "name": "wachtwoord_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "gebruiker_email_unique": {
+          "name": "gebruiker_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "koppeling": {
+      "name": "koppeling",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "trainer_id": {
+          "name": "trainer_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "startdatum": {
+          "name": "startdatum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'actief'"
+        }
+      },
+      "indexes": {
+        "koppeling_een_actief": {
+          "name": "koppeling_een_actief",
+          "columns": [
+            "trainer_id",
+            "schaatser_id"
+          ],
+          "isUnique": true,
+          "where": "status = 'actief'"
+        }
+      },
+      "foreignKeys": {
+        "koppeling_trainer_id_trainer_gebruiker_id_fk": {
+          "name": "koppeling_trainer_id_trainer_gebruiker_id_fk",
+          "tableFrom": "koppeling",
+          "tableTo": "trainer",
+          "columnsFrom": [
+            "trainer_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "koppeling_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "koppeling_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "koppeling",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "koppeling_niet_zichzelf": {
+          "name": "koppeling_niet_zichzelf",
+          "value": "trainer_id <> schaatser_id"
+        }
+      }
+    },
+    "mailtoken": {
+      "name": "mailtoken",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "gebruiker_id": {
+          "name": "gebruiker_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "verloopt_op": {
+          "name": "verloopt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "gebruikt_op": {
+          "name": "gebruikt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "mailtoken_token_unique": {
+          "name": "mailtoken_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "mailtoken_gebruiker_id_gebruiker_id_fk": {
+          "name": "mailtoken_gebruiker_id_gebruiker_id_fk",
+          "tableFrom": "mailtoken",
+          "tableTo": "gebruiker",
+          "columnsFrom": [
+            "gebruiker_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "profielinstelling": {
+      "name": "profielinstelling",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "onderdeel": {
+          "name": "onderdeel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "openbaar": {
+          "name": "openbaar",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "profielinstelling_uniek": {
+          "name": "profielinstelling_uniek",
+          "columns": [
+            "schaatser_id",
+            "onderdeel"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "profielinstelling_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "profielinstelling_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "profielinstelling",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "realistisch_doel": {
+      "name": "realistisch_doel",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "doel_id": {
+          "name": "doel_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "afstand": {
+          "name": "afstand",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "berekend_tot": {
+          "name": "berekend_tot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "realistische_tijd": {
+          "name": "realistische_tijd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "berekend_op": {
+          "name": "berekend_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "realistisch_doel_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "realistisch_doel_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "realistisch_doel",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "realistisch_doel_doel_id_doel_id_fk": {
+          "name": "realistisch_doel_doel_id_doel_id_fk",
+          "tableFrom": "realistisch_doel",
+          "tableTo": "doel",
+          "columnsFrom": [
+            "doel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "rit": {
+      "name": "rit",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "naam": {
+          "name": "naam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "datum": {
+          "name": "datum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "afstand": {
+          "name": "afstand",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locatie": {
+          "name": "locatie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "bron": {
+          "name": "bron",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eindtijd": {
+          "name": "eindtijd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ssr_wedstrijd_id": {
+          "name": "ssr_wedstrijd_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ssr_rit_id": {
+          "name": "ssr_rit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ssr_naam": {
+          "name": "ssr_naam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "was_status": {
+          "name": "was_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mogelijk_zelfde_als_id": {
+          "name": "mogelijk_zelfde_als_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "rit_ssr_uniek": {
+          "name": "rit_ssr_uniek",
+          "columns": [
+            "schaatser_id",
+            "ssr_wedstrijd_id",
+            "ssr_rit_id"
+          ],
+          "isUnique": true
+        },
+        "rit_schaatser_datum": {
+          "name": "rit_schaatser_datum",
+          "columns": [
+            "schaatser_id",
+            "datum"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "rit_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "rit_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "rit",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rit_aangemaakt_door_gebruiker_id_fk": {
+          "name": "rit_aangemaakt_door_gebruiker_id_fk",
+          "tableFrom": "rit",
+          "tableTo": "gebruiker",
+          "columnsFrom": [
+            "aangemaakt_door"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rit_mogelijk_zelfde_als_id_rit_id_fk": {
+          "name": "rit_mogelijk_zelfde_als_id_rit_id_fk",
+          "tableFrom": "rit",
+          "tableTo": "rit",
+          "columnsFrom": [
+            "mogelijk_zelfde_als_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "rit_eindtijd_bij_gereden": {
+          "name": "rit_eindtijd_bij_gereden",
+          "value": "(status = 'gereden') = (eindtijd is not null)"
+        }
+      }
+    },
+    "schaatser": {
+      "name": "schaatser",
+      "columns": {
+        "gebruiker_id": {
+          "name": "gebruiker_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ssr_skater_id": {
+          "name": "ssr_skater_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "geboortedatum": {
+          "name": "geboortedatum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "land": {
+          "name": "land",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "schaatser_gebruiker_id_gebruiker_id_fk": {
+          "name": "schaatser_gebruiker_id_gebruiker_id_fk",
+          "tableFrom": "schaatser",
+          "tableTo": "gebruiker",
+          "columnsFrom": [
+            "gebruiker_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "supporter": {
+      "name": "supporter",
+      "columns": {
+        "gebruiker_id": {
+          "name": "gebruiker_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "supporter_gebruiker_id_gebruiker_id_fk": {
+          "name": "supporter_gebruiker_id_gebruiker_id_fk",
+          "tableFrom": "supporter",
+          "tableTo": "gebruiker",
+          "columnsFrom": [
+            "gebruiker_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "trainer": {
+      "name": "trainer",
+      "columns": {
+        "gebruiker_id": {
+          "name": "gebruiker_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "trainer_gebruiker_id_gebruiker_id_fk": {
+          "name": "trainer_gebruiker_id_gebruiker_id_fk",
+          "tableFrom": "trainer",
+          "tableTo": "gebruiker",
+          "columnsFrom": [
+            "gebruiker_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "training": {
+      "name": "training",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "eigenaar_id": {
+          "name": "eigenaar_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "naam": {
+          "name": "naam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "omschrijving": {
+          "name": "omschrijving",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "is_template": {
+          "name": "is_template",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "gedeeld": {
+          "name": "gedeeld",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "training_eigenaar_id_gebruiker_id_fk": {
+          "name": "training_eigenaar_id_gebruiker_id_fk",
+          "tableFrom": "training",
+          "tableTo": "gebruiker",
+          "columnsFrom": [
+            "eigenaar_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "trainingsonderdeel": {
+      "name": "trainingsonderdeel",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "training_id": {
+          "name": "training_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "volgnummer": {
+          "name": "volgnummer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "naam": {
+          "name": "naam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "herhalingen": {
+          "name": "herhalingen",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "afstand_m": {
+          "name": "afstand_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "duur_s": {
+          "name": "duur_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rust_s": {
+          "name": "rust_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "trainingsonderdeel_training_id_training_id_fk": {
+          "name": "trainingsonderdeel_training_id_training_id_fk",
+          "tableFrom": "trainingsonderdeel",
+          "tableTo": "training",
+          "columnsFrom": [
+            "training_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "onderdeel_afstand_of_duur": {
+          "name": "onderdeel_afstand_of_duur",
+          "value": "afstand_m is null or duur_s is null"
+        }
+      }
+    },
+    "trainingstoewijzing": {
+      "name": "trainingstoewijzing",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "training_id": {
+          "name": "training_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "datum": {
+          "name": "datum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tijd": {
+          "name": "tijd",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "afgevinkt_op": {
+          "name": "afgevinkt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "toewijzing_schaatser_datum": {
+          "name": "toewijzing_schaatser_datum",
+          "columns": [
+            "schaatser_id",
+            "datum"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "trainingstoewijzing_training_id_training_id_fk": {
+          "name": "trainingstoewijzing_training_id_training_id_fk",
+          "tableFrom": "trainingstoewijzing",
+          "tableTo": "training",
+          "columnsFrom": [
+            "training_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "trainingstoewijzing_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "trainingstoewijzing_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "trainingstoewijzing",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "tussentijd": {
+      "name": "tussentijd",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "rit_id": {
+          "name": "rit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "volgnummer": {
+          "name": "volgnummer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tijd": {
+          "name": "tijd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "tussentijd_uniek": {
+          "name": "tussentijd_uniek",
+          "columns": [
+            "rit_id",
+            "volgnummer"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "tussentijd_rit_id_rit_id_fk": {
+          "name": "tussentijd_rit_id_rit_id_fk",
+          "tableFrom": "tussentijd",
+          "tableTo": "rit",
+          "columnsFrom": [
+            "rit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "uitnodiging": {
+      "name": "uitnodiging",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "trainer_id": {
+          "name": "trainer_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "verloopt_op": {
+          "name": "verloopt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "gebruikt_op": {
+          "name": "gebruikt_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ingetrokken_op": {
+          "name": "ingetrokken_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "geweigerd_op": {
+          "name": "geweigerd_op",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uitnodiging_token_unique": {
+          "name": "uitnodiging_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "uitnodiging_trainer_id_trainer_gebruiker_id_fk": {
+          "name": "uitnodiging_trainer_id_trainer_gebruiker_id_fk",
+          "tableFrom": "uitnodiging",
+          "tableTo": "trainer",
+          "columnsFrom": [
+            "trainer_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "uitnodiging_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "uitnodiging_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "uitnodiging",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "volgt": {
+      "name": "volgt",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "volger_id": {
+          "name": "volger_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "schaatser_id": {
+          "name": "schaatser_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "volgt_uniek": {
+          "name": "volgt_uniek",
+          "columns": [
+            "volger_id",
+            "schaatser_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "volgt_volger_id_supporter_gebruiker_id_fk": {
+          "name": "volgt_volger_id_supporter_gebruiker_id_fk",
+          "tableFrom": "volgt",
+          "tableTo": "supporter",
+          "columnsFrom": [
+            "volger_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "volgt_schaatser_id_schaatser_gebruiker_id_fk": {
+          "name": "volgt_schaatser_id_schaatser_gebruiker_id_fk",
+          "tableFrom": "volgt",
+          "tableTo": "schaatser",
+          "columnsFrom": [
+            "schaatser_id"
+          ],
+          "columnsTo": [
+            "gebruiker_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

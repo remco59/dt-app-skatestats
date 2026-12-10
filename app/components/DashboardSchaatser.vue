@@ -9,6 +9,7 @@ if (error.value?.statusCode === 401) await navigateTo('/inloggen')
   <div v-else class="stapel">
     <h1>Dashboard</h1>
     <p v-if="!data.gekoppeld" class="melding">Koppel je SSR-profiel om je resultaten te zien. <NuxtLink to="/ssr-profiel">Koppelen</NuxtLink></p>
+    <p v-if="data.vragen.length" class="melding">{{ data.vragen.length === 1 ? 'Bij één resultaat weten we niet bij welke wedstrijd het hoort.' : `Bij ${data.vragen.length} resultaten weten we niet bij welke wedstrijd ze horen.` }} <NuxtLink :to="`/wedstrijden/${data.vragen[0]}`">Bekijken</NuxtLink></p>
     <div class="kolommen">
       <section class="doelen">
         <h2>Doel vs beste tijd</h2>
@@ -35,7 +36,7 @@ if (error.value?.statusCode === 401) await navigateTo('/inloggen')
         <h2>Laatste resultaten</h2>
         <ul v-if="data.resultaten.length" class="rijen">
           <li v-for="r in data.resultaten" :key="r.id">
-            <span>{{ r.afstand }} m <span class="tijd">{{ toonTijd(r.tijd!) }}</span><br><small class="zacht">{{ r.naam }}</small></span>
+            <NuxtLink :to="`/wedstrijden/${r.id}`" class="rijlink">{{ r.afstand }} m <span class="tijd">{{ toonTijd(r.tijd!) }}</span><br><small class="zacht">{{ r.naam }}</small></NuxtLink>
             <span class="zacht datum">{{ toonDatum(r.datum) }}</span>
           </li>
         </ul>
@@ -44,7 +45,7 @@ if (error.value?.statusCode === 401) await navigateTo('/inloggen')
       <section class="wedstrijd">
         <h2>Eerstvolgende wedstrijd</h2>
         <div v-if="data.wedstrijd" class="rijen">
-          <strong>{{ data.wedstrijd.naam }}</strong>
+          <NuxtLink :to="`/wedstrijden/${data.wedstrijd.id}`">{{ data.wedstrijd.naam }}</NuxtLink>
           <p class="zacht">{{ [toonDatum(data.wedstrijd.datum, true), `${data.wedstrijd.afstand} m`, data.wedstrijd.locatie].filter(Boolean).join(' · ') }}</p>
         </div>
         <p v-else class="zacht">Geen wedstrijd gepland.</p>
@@ -66,6 +67,8 @@ tbody td { font-size: 1.1rem; }
 .rijen { list-style: none; margin: 0; padding: 0; }
 .rijen li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .25rem; border-bottom: 1px solid var(--lijn); }
 .resultaten li .tijd { font-size: 1.1rem; margin-left: .5rem; }
+.rijlink { color: var(--tekst); font-weight: 400; text-decoration: none; flex: 1; }
+.rijlink:hover { color: var(--accent-tekst); }
 .datum { white-space: nowrap; }
 @media (max-width: 55.99rem) { .wedstrijd { order: 1; } .doelen { order: 0; } .trainingen { order: 2; } .resultaten { order: 3; } }
 @media (min-width: 56rem) { .kolommen { grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; max-width: 70rem; } }

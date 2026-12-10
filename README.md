@@ -25,6 +25,7 @@ Voor gebruik buiten ontwikkeling: kopieer `.env.example` naar `.env` en vul `NUX
 - Van rol wisselen en een rol toevoegen
 - Als schaatser je SSR-profiel koppelen; resultaten worden elk uur opgehaald
 - Dashboard van de schaatser
+- Wedstrijden: inplannen, zelf een resultaat invoeren, tussentijden en verval, en resultaten aan een geplande wedstrijd koppelen
 
 Testen: `npm test`.
 

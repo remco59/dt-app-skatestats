@@ -88,6 +88,9 @@ export const rit = sqliteTable('rit', {
   eindtijd: integer(), // honderdsten; leeg zolang gepland
   ssrWedstrijdId: integer('ssr_wedstrijd_id'),
   ssrRitId: integer('ssr_rit_id'),
+  // Alleen gevuld als een SSR-resultaat aan een eigen rit is gekoppeld; nodig om dat ongedaan te maken (K39).
+  ssrNaam: text('ssr_naam'),
+  wasStatus: text('was_status', { enum: ['gepland', 'gereden'] }),
   mogelijkZelfdeAlsId: integer('mogelijk_zelfde_als_id').references((): AnySQLiteColumn => rit.id, { onDelete: 'set null' }),
 }, t => [
   uniqueIndex('rit_ssr_uniek').on(t.schaatserId, t.ssrWedstrijdId, t.ssrRitId),

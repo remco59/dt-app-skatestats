@@ -6,7 +6,7 @@ watch(() => route.fullPath, () => { open.value = false })
 
 // Onderdelen zonder `naar` zijn nog niet gebouwd.
 const MENU: Record<Rol, { tekst: string, naar?: string }[]> = {
-  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden' }, { tekst: 'Trainingen' }, { tekst: 'Doelen' }, { tekst: 'Mijn trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
+  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen' }, { tekst: 'Doelen' }, { tekst: 'Mijn trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
   trainer: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Trainingen' }, { tekst: 'Nieuwe training' }, { tekst: 'Nieuwe wedstrijd' }, { tekst: 'Schaatser uitnodigen' }],
   supporter: [{ tekst: 'Mijn favorieten', naar: '/' }, { tekst: 'Zoeken' }],
 }
@@ -42,7 +42,7 @@ async function uitloggen() {
       </div>
       <ul>
         <li v-for="m in MENU[user.rol]" :key="m.tekst">
-          <NuxtLink v-if="m.naar" :to="m.naar">{{ m.tekst }}</NuxtLink>
+          <NuxtLink v-if="m.naar" :to="m.naar" :class="{ actief: m.naar !== '/' && route.path.startsWith(`${m.naar}/`) }">{{ m.tekst }}</NuxtLink>
           <span v-else class="zacht">{{ m.tekst }} <small>volgt</small></span>
         </li>
       </ul>
@@ -67,7 +67,7 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
 li > * { display: block; padding: .55rem .75rem; border-radius: var(--straal); color: var(--tekst); text-decoration: none; font-weight: 500; }
 li > span { color: var(--zacht); }
 small { font-size: .75rem; opacity: .85; }
-li > .router-link-exact-active { background: var(--accent); color: var(--op-accent); font-weight: 700; }
+li > .router-link-exact-active, li > .actief { background: var(--accent); color: var(--op-accent); font-weight: 700; }
 .rollen { display: flex; margin: .3rem 0 .4rem; border: 2px solid var(--rand); border-radius: var(--straal); overflow: hidden; }
 .rollen button { flex: 1; padding: .4rem .2rem; border: 0; background: none; cursor: pointer; font-size: .85rem; }
 .rollen button[aria-pressed='true'] { background: var(--tekst); color: var(--achtergrond); font-weight: 700; }
