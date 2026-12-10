@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Scherm 5a
+import type { InternalApi } from 'nitropack'
+
 const id = Number(useRoute().params.id)
 const url = `/api/trainer/trainingen/${id}`
-const { data: t, refresh } = await useFetch(url, { key: `trainertraining-${id}` })
+const { data: t, refresh } = await useFetch<InternalApi['/api/trainer/trainingen/:id']['get']>(url, { key: `trainertraining-${id}` })
 const formulier = ref<'bewerken' | 'kopie' | 'toewijzen'>()
 type Toewijzing = { id: number, naam: string, datum: string, tijd: string | null }
 const plan = ref<Toewijzing>()
