@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{ id: number, datum: string, tijd: string | null }>()
+const props = defineProps<{ url: string, datum: string, tijd: string | null }>()
 const emit = defineEmits<{ sluit: [], klaar: [] }>()
 const { bezig, melding, velden, verstuur } = useFormulier()
 const f = reactive({ datum: props.datum, tijd: props.tijd ?? '' })
 async function opslaan() {
-  if (await verstuur(`/api/trainingen/${props.id}/planning`, f, 'PUT')) emit('klaar')
+  if (await verstuur(props.url, f, 'PUT')) emit('klaar')
 }
 </script>
 

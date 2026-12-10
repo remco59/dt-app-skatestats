@@ -3,6 +3,8 @@
 definePageMeta({ layout: 'smal', toegang: 'uitgelogd' })
 const { bezig, melding, velden, verstuur } = useFormulier()
 const f = reactive({ voornaam: '', achternaam: '', email: '', wachtwoord: '', rollen: [] as Rol[], geboortedatum: '' })
+// Wie via een uitnodiging komt, is schaatser.
+onMounted(() => { if (localStorage.getItem('uitnodiging') && !f.rollen.length) f.rollen = ['schaatser'] })
 const mailadres = useState('mailadres', () => '')
 
 async function maak() {

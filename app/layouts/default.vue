@@ -5,9 +5,9 @@ const open = ref(false)
 watch(() => route.fullPath, () => { open.value = false })
 
 // Onderdelen zonder `naar` zijn nog niet gebouwd.
-const MENU: Record<Rol, { tekst: string, naar?: string }[]> = {
-  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen', naar: '/trainingen' }, { tekst: 'Doelen', naar: '/doelen' }, { tekst: 'Mijn trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
-  trainer: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Trainingen' }, { tekst: 'Nieuwe training' }, { tekst: 'Nieuwe wedstrijd' }, { tekst: 'Schaatser uitnodigen' }],
+const MENU: Record<Rol, { tekst: string, naar?: string, ook?: string }[]> = {
+  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen', naar: '/trainingen' }, { tekst: 'Doelen', naar: '/doelen' }, { tekst: 'Mijn trainers', naar: '/mijn-trainers' }, { tekst: 'Privacy-instellingen' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
+  trainer: [{ tekst: 'Dashboard', naar: '/', ook: '/trainer/schaatsers' }, { tekst: 'Trainingen', naar: '/trainer/trainingen' }, { tekst: 'Nieuwe training', naar: '/trainer/nieuwe-training' }, { tekst: 'Nieuwe wedstrijd', naar: '/trainer/nieuwe-wedstrijd' }, { tekst: 'Schaatser uitnodigen', naar: '/trainer/uitnodigen' }],
   supporter: [{ tekst: 'Mijn favorieten', naar: '/' }, { tekst: 'Zoeken' }],
 }
 
@@ -42,7 +42,7 @@ async function uitloggen() {
       </div>
       <ul>
         <li v-for="m in MENU[user.rol]" :key="m.tekst">
-          <NuxtLink v-if="m.naar" :to="m.naar" :class="{ actief: m.naar !== '/' && route.path.startsWith(`${m.naar}/`) }">{{ m.tekst }}</NuxtLink>
+          <NuxtLink v-if="m.naar" :to="m.naar" :class="{ actief: route.path.startsWith(`${m.ook ?? (m.naar === '/' ? '?' : m.naar)}/`) }">{{ m.tekst }}</NuxtLink>
           <span v-else class="zacht">{{ m.tekst }} <small>volgt</small></span>
         </li>
       </ul>

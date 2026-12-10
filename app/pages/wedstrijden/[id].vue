@@ -6,7 +6,6 @@ const { data: rit, refresh } = await useFetch(`/api/ritten/${id}`, { key: `rit-$
 const formulier = ref<'tussentijden' | 'koppeling' | 'verwijderen'>()
 const { bezig, melding, antwoord, verstuur } = useFormulier()
 
-const uitkomst = computed(() => rit.value?.eindtijd ? berekenRondes(rit.value.afstand, rit.value.eindtijd, rit.value.tussentijden) : undefined)
 const heeftPunten = computed(() => !!rit.value && meetpunten(rit.value.afstand).length > 1)
 
 async function ververs() {
@@ -64,26 +63,8 @@ async function verwijder() {
 
         <section v-if="heeftPunten">
           <h2>Tussentijden</h2>
-          <template v-if="uitkomst?.rondes.length">
-            <div class="schuif">
-              <table>
-                <thead><tr><th scope="col">Afstand</th><th scope="col">Tijd</th><th scope="col">Ronde</th><th scope="col">Verval</th><th scope="col">Vs gem.</th></tr></thead>
-                <tbody>
-                  <tr v-for="(r, i) in uitkomst.rondes" :key="r.meter">
-                    <th scope="row">{{ r.meter }} m</th>
-                    <td>{{ toonTijd(r.tijd) }}</td>
-                    <td>{{ i ? toonTijd(r.ronde) : '' }}</td>
-                    <td>{{ r.verval === null ? '' : toonVerschil(r.verval) }}</td>
-                    <td>{{ r.vsGemiddeld === null ? '' : toonVerschil(r.vsGemiddeld) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <template v-if="uitkomst.gemiddeldVerval !== null">
-              <RondeGrafiek :rondes="uitkomst.rondes.slice(1)" />
-              <p>Gemiddeld verval: <strong>{{ toonVerschil(uitkomst.gemiddeldVerval) }} s per ronde</strong></p>
-            </template>
-            <p v-else class="zacht">Op deze afstand zijn er te weinig ronden om verval te berekenen.</p>
+          <template v-if="rit.tussentijden.length">
+            <RondeOverzicht :afstand="rit.afstand" :eindtijd="rit.eindtijd!" :tussentijden="rit.tussentijden" />
             <button class="knop tweede smal" @click="formulier = 'tussentijden'">Tussentijden wijzigen</button>
           </template>
           <template v-else>
@@ -121,10 +102,5 @@ section { display: flex; flex-direction: column; gap: .6rem; }
 .label.gereden { background: var(--accent); color: var(--op-accent); }
 .vraag { padding: 1rem; border: 2px solid var(--accent-tekst); border-radius: var(--straal); }
 .naast { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; max-width: 20rem; }
-.schuif { overflow-x: auto; }
-table { width: 100%; max-width: 34rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: .45rem .25rem; text-align: right; border-bottom: 1px solid var(--lijn); white-space: nowrap; }
-th:first-child { text-align: left; }
-thead th { font-size: .85rem; font-weight: 500; color: var(--zacht); border-bottom: 2px solid var(--tekst); }
 @media (min-width: 56rem) { .terug { display: none; } }
 </style>

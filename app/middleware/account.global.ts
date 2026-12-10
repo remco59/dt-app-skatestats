@@ -5,7 +5,8 @@ declare module '#app' {
 }
 
 export default defineNuxtRouteMiddleware((naar) => {
-  const { loggedIn } = useUserSession()
+  const { loggedIn, user } = useUserSession()
   if (naar.meta.toegang === 'uitgelogd' && loggedIn.value) return navigateTo('/')
   if (!naar.meta.toegang && !loggedIn.value) return navigateTo('/inloggen')
+  if (naar.path.startsWith('/trainer/') && user.value?.rol !== 'trainer') return navigateTo('/')
 })

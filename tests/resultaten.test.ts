@@ -10,6 +10,7 @@ import { beantwoordVraag, wijzigKoppeling } from '../server/utils/ritten'
 import { basisPerAfstand, berekenRealistisch, haalRealistisch, metHerberekening } from '../server/utils/doelen'
 import { berekenBasis, eindeSeizoen, realistischeTijd, seizoen } from '../shared/utils/realistisch'
 import { maakTraining, onderdelenVan, toewijzingen, verwijderToewijzing, wijzigInhoud } from '../server/utils/trainingen'
+import { actieveKoppeling, beantwoordUitnodiging, beeindigKoppeling, maakUitnodiging, schaatsersVan, trainersVan, zoekUitnodiging } from '../server/utils/koppelingen'
 import { leesDuur, toonOnderdeel } from '../shared/utils/training'
 import { maandagVan, plusDagen, leesTijd, toonDatum, toonTijd, toonVerschil } from '../shared/utils/tijd'
 import { berekenRondes, meetpunten } from '../shared/utils/verval'
@@ -179,7 +180,7 @@ test('training herhalen, als template bewaren, wijzigen en verwijderen', () => {
   const ingebakken = db.select().from(schema.training).all()
   assert.deepEqual(ingebakken.map(t => [t.naam, onderdelenVan(db, t.id).length]), [['Duurtraining', 3], ['Intervallen 400 m', 3], ['Sprint', 4]])
   const inhoud = { naam: 'Tempo', omschrijving: '', onderdelen: [{ naam: 'A', herhalingen: 8, afstandM: 400, duurS: null, rustS: 120, rustM: null }] }
-  maakTraining(db, 1, inhoud, { datum: '2026-12-10', tijd: null, weken: 3 }, { gedeeld: false })
+  maakTraining(db, 1, inhoud, [{ schaatserId: 1, datum: '2026-12-10', tijd: null }], 3, { gedeeld: false })
   assert.deepEqual(toewijzingen(db, 1).map(t => [t.datum, t.eigen]), [['2026-12-10', true], ['2026-12-17', true], ['2026-12-24', true]])
   const template = db.select().from(schema.training).all().at(-1)!
   assert.deepEqual([template.isTemplate, template.gedeeld, onderdelenVan(db, template.id).length], [true, false, 1])
@@ -188,4 +189,30 @@ test('training herhalen, als template bewaren, wijzigen en verwijderen', () => {
   assert.equal(onderdelenVan(db, template.id).length, 1) // het template is een kopie
   for (const x of toewijzingen(db, 1)) verwijderToewijzing(db, x.id)
   assert.equal(db.select().from(schema.training).all().length, 4) // alleen nog de templates
+})
+
+test('uitnodiging: eenmalig, weigeren, verlopen, en opnieuw koppelen', () => {
+  const db = maakDb()
+  db.insert(schema.gebruiker).values({ id: 2, voornaam: 'T', achternaam: 'R', email: 't@b.nl', wachtwoordHash: 'x' }).run()
+  db.insert(schema.trainer).values([{ gebruikerId: 1 }, { gebruikerId: 2 }]).run()
+  const nieuw = (trainerId = 2) => maakUitnodiging(db, trainerId).token
+  assert.equal(beantwoordUitnodiging(db, 'onzin', 1, true), 'onbekend')
+  assert.equal(beantwoordUitnodiging(db, nieuw(1), 1, true), 'zelf')
+  const nee = nieuw()
+  assert.equal(beantwoordUitnodiging(db, nee, 1, false), 'ok')
+  assert.equal(beantwoordUitnodiging(db, nee, 1, true), 'geweigerd')
+  assert.equal(actieveKoppeling(db, 2, 1), undefined)
+  const ja = nieuw()
+  assert.equal(beantwoordUitnodiging(db, ja, 1, true), 'ok')
+  assert.equal(beantwoordUitnodiging(db, ja, 1, true), 'gebruikt')
+  assert.equal(beantwoordUitnodiging(db, nieuw(), 1, true), 'alGekoppeld')
+  const oud = nieuw()
+  db.update(schema.uitnodiging).set({ verlooptOp: new Date(Date.now() - 1000) }).run()
+  assert.equal(zoekUitnodiging(db, oud)!.status, 'verlopen')
+  const [s] = schaatsersVan(db, 2)
+  assert.equal(beeindigKoppeling(db, s!.koppelingId, 3), false) // iemand anders
+  assert.equal(beeindigKoppeling(db, s!.koppelingId, 1), true)
+  assert.equal(schaatsersVan(db, 2).length, 0)
+  assert.equal(beantwoordUitnodiging(db, nieuw(), 1, true), 'ok') // nieuwe koppeling, de oude blijft staan
+  assert.deepEqual([trainersVan(db, 1).nu.length, trainersVan(db, 1).eerder.length], [1, 1])
 })

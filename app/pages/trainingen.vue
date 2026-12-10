@@ -12,7 +12,6 @@ const dagen = computed(() => Array.from({ length: 7 }, (_, i) => {
   const datum = plusDagen(week.value, i)
   return { datum, trainingen: data.value?.filter(t => t.datum === datum) ?? [] }
 }))
-const dezeWeek = computed(() => week.value === maandagVan(vandaag()))
 const formulier = ref(false)
 const fout = ref('')
 
@@ -34,11 +33,7 @@ async function klaar(id: number) {
     <section class="lijst stapel">
       <h1>Trainingen</h1>
       <button class="knop" @click="formulier = true">Nieuwe training</button>
-      <div class="week">
-        <button aria-label="Vorige week" @click="week = plusDagen(week, -7)">‹</button>
-        <p aria-live="polite"><strong>{{ toonDatum(week) }} – {{ toonDatum(plusDagen(week, 6)) }}</strong><button v-if="!dezeWeek" class="link" @click="week = maandagVan(vandaag())">Naar deze week</button></p>
-        <button aria-label="Volgende week" @click="week = plusDagen(week, 7)">›</button>
-      </div>
+      <WeekKiezer v-model="week" />
       <p v-if="fout || !data" class="fout" role="alert">{{ fout || 'Je trainingen konden niet worden geladen. Vernieuw de pagina.' }}</p>
       <ul>
         <li v-for="d in dagen" :key="d.datum" :class="{ vandaag: d.datum === vandaag() }">
@@ -64,9 +59,6 @@ async function klaar(id: number) {
 </template>
 
 <style scoped>
-.week { display: flex; justify-content: space-between; align-items: center; text-align: center; min-height: 3rem; }
-.week > button { width: 2.75rem; height: 2.75rem; border: 2px solid var(--rand); border-radius: var(--straal); background: none; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-.week .link { display: block; margin: 0 auto; font-size: .85rem; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { display: grid; grid-template-columns: 4rem 1fr; border-bottom: 1px solid var(--lijn); }
 .dag { white-space: nowrap; padding: .7rem .4rem; font-weight: 600; }

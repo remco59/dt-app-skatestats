@@ -54,12 +54,7 @@ async function verwijder() {
         <h2>Omschrijving</h2>
         <p class="omschrijving">{{ t.omschrijving }}</p>
       </section>
-      <section v-if="t.onderdelen.length">
-        <h2>Onderdelen</h2>
-        <ol>
-          <li v-for="(o, i) in t.onderdelen" :key="i"><strong>{{ i + 1 }} {{ o.naam }}</strong><span class="zacht">{{ toonOnderdeel(o) }}</span></li>
-        </ol>
-      </section>
+      <OnderdelenLijst :onderdelen="t.onderdelen" />
       <label class="keuze gedaan"><input type="checkbox" :checked="t.status === 'afgevinkt'" @change="vink"><strong>Gedaan</strong></label>
       <div class="knoppen">
         <button v-if="t.eigen" class="knop tweede" @click="formulier = 'bewerken'">Bewerken</button>
@@ -67,7 +62,7 @@ async function verwijder() {
         <button v-if="t.eigen" class="knop tweede" @click="formulier = 'verwijderen'">Verwijderen</button>
       </div>
 
-      <PlanningFormulier v-if="formulier === 'planning'" :id="t.id" :datum="t.datum" :tijd="t.tijd" @sluit="formulier = undefined" @klaar="verplaatst" />
+      <PlanningFormulier v-if="formulier === 'planning'" :url="`/api/trainingen/${t.id}/planning`" :datum="t.datum" :tijd="t.tijd" @sluit="formulier = undefined" @klaar="verplaatst" />
       <TrainingFormulier v-if="formulier === 'bewerken'" :begin="t" :bewerk-id="t.id" :aantal="t.aantal" @sluit="formulier = undefined" @klaar="ververs" />
       <TrainingFormulier v-if="formulier === 'kopie'" :begin="t" @sluit="formulier = undefined" @klaar="kopieKlaar" />
       <Venster v-if="formulier === 'verwijderen'" titel="Training verwijderen" @sluit="formulier = undefined">
@@ -85,8 +80,6 @@ async function verwijder() {
 .wanneer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 28rem; padding: .7rem .9rem; background: var(--vlak); border-radius: var(--straal); }
 section { display: flex; flex-direction: column; gap: .4rem; }
 .omschrijving { white-space: pre-line; overflow-wrap: anywhere; }
-ol { list-style: none; margin: 0; padding: 0; max-width: 28rem; }
-li { display: grid; padding: .5rem .25rem; border-bottom: 1px solid var(--lijn); }
 .gedaan { align-self: start; font-size: 1.1rem; }
 .gedaan input { width: 1.5rem; height: 1.5rem; }
 .knoppen { display: grid; gap: .6rem; max-width: 20rem; }

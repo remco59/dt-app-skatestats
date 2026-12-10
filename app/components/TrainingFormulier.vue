@@ -1,11 +1,14 @@
 <script setup lang="ts">
 // Schermen 12c (template kiezen) en 12d (training maken). Ook voor bewerken en voor een kopie.
+// Een trainer maakt een training in twee stappen: inhoud (5b) en toewijzen (5d).
 type Inhoud = { naam: string, omschrijving: string, onderdelen: Onderdeel[] }
-const props = defineProps<{ begin?: Inhoud, bewerkId?: number, aantal?: number }>()
+const props = defineProps<{ begin?: Inhoud, bewerkId?: number, aantal?: number, trainer?: boolean }>()
 const emit = defineEmits<{ sluit: [], klaar: [id: number] }>()
 const { bezig, melding, velden, antwoord, verstuur } = useFormulier()
 const id = useId()
 const kiezen = ref(!props.begin)
+const toewijzen = ref(false)
+const basis = props.trainer ? '/api/trainer/trainingen' : '/api/trainingen'
 const f = reactive({ naam: '', omschrijving: '', onderdelen: [] as Onderdeel[], datum: vandaag(), tijd: '', weken: 1, alsTemplate: false, gedeeld: false })
 const vul = (i: Inhoud) => Object.assign(f, { naam: i.naam, omschrijving: i.omschrijving, onderdelen: i.onderdelen.map(o => ({ ...o })) })
 if (props.begin) vul(props.begin)
@@ -41,16 +44,27 @@ function verwijder() {
 function omhoog(i: number) { f.onderdelen.splice(i - 1, 0, ...f.onderdelen.splice(i, 1)) }
 
 async function opslaan() {
+  if (props.trainer && !props.bewerkId) {
+    velden.value = f.naam.trim() ? {} : { naam: 'Vul dit in.' }
+    toewijzen.value = !Object.keys(velden.value).length
+    return
+  }
   const { naam, omschrijving, onderdelen } = f
   const ok = props.bewerkId
-    ? await verstuur(`/api/trainingen/${props.bewerkId}`, { naam, omschrijving, onderdelen }, 'PUT')
-    : await verstuur('/api/trainingen', { ...f, gedeeld: f.alsTemplate && f.gedeeld })
+    ? await verstuur(`${basis}/${props.bewerkId}`, { naam, omschrijving, onderdelen }, 'PUT')
+    : await verstuur(basis, { ...f, gedeeld: f.alsTemplate && f.gedeeld })
   if (ok) emit('klaar', props.bewerkId ?? (antwoord.value as { id: number }).id)
+}
+async function wijsToe(plan: object) {
+  const { naam, omschrijving, onderdelen, alsTemplate } = f
+  if (await verstuur(basis, { naam, omschrijving, onderdelen, alsTemplate, gedeeld: alsTemplate && f.gedeeld, ...plan })) emit('klaar', (antwoord.value as { id: number }).id)
+  // Zit de fout in de inhoud, dan terug naar stap 1.
+  else if (['naam', 'omschrijving', 'onderdelen'].some(v => velden.value[v])) toewijzen.value = false
 }
 </script>
 
 <template>
-  <Venster :titel="bewerkId ? 'Training bewerken' : 'Nieuwe training'" @sluit="emit('sluit')">
+  <Venster :titel="bewerkId ? 'Training bewerken' : toewijzen ? 'Toewijzen, stap 2 van 2' : trainer && !kiezen ? 'Nieuwe training, stap 1 van 2' : 'Nieuwe training'" @sluit="emit('sluit')">
     <div v-if="kiezen" class="stapel">
       <button class="knop" @click="begin()">Leeg beginnen</button>
       <h3>Templates</h3>
@@ -68,8 +82,9 @@ async function opslaan() {
       </ul>
     </div>
 
-    <form v-else class="stapel" novalidate @submit.prevent="opslaan">
-      <p v-if="aantal && aantal > 1" class="zacht">Deze training staat op {{ aantal }} dagen. Je wijziging geldt voor alle dagen.</p>
+    <ToewijsFormulier v-show="toewijzen" v-if="trainer && !kiezen && !bewerkId" :bezig="bezig" :melding="melding" :velden="velden" terug @terug="toewijzen = false" @toewijzen="wijsToe" />
+    <form v-if="!kiezen" v-show="!toewijzen" class="stapel" novalidate @submit.prevent="opslaan">
+      <p v-if="aantal && aantal > 1" class="zacht">Deze training {{ trainer ? `is ${aantal} keer ingepland. Je wijziging geldt voor allemaal.` : `staat op ${aantal} dagen. Je wijziging geldt voor alle dagen.` }}</p>
       <InvoerVeld v-model="f.naam" label="Naam" maxlength="80" :fout="velden.naam" />
       <div class="veld">
         <label :for="`${id}-o`">Omschrijving (optioneel)</label>
@@ -88,11 +103,11 @@ async function opslaan() {
         <button type="button" class="link" @click="open = 'nieuw'">+ Onderdeel toevoegen</button>
       </div>
       <template v-if="!bewerkId">
-        <div class="naast">
+        <div v-if="!trainer" class="naast">
           <InvoerVeld v-model="f.datum" label="Datum" type="date" :fout="velden.datum" />
           <InvoerVeld v-model="f.tijd" label="Tijd (optioneel)" type="time" :fout="velden.tijd" />
         </div>
-        <div class="veld">
+        <div v-if="!trainer" class="veld">
           <label :for="`${id}-h`">Herhalen</label>
           <select :id="`${id}-h`" v-model.number="f.weken">
             <option :value="1">Niet herhalen</option>
@@ -105,7 +120,7 @@ async function opslaan() {
         </div>
       </template>
       <p v-if="melding" class="fout" role="alert">{{ melding }}</p>
-      <button class="knop" :disabled="bezig">Opslaan</button>
+      <button class="knop" :disabled="bezig">{{ trainer && !bewerkId ? 'Volgende' : 'Opslaan' }}</button>
       <button v-if="!props.begin" type="button" class="knop tweede" @click="kiezen = true">Terug</button>
     </form>
   </Venster>

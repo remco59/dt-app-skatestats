@@ -9,6 +9,8 @@ const mailadres = useState('mailadres', () => '')
 async function inloggen() {
   if (await verstuur('/api/auth/inloggen', f)) {
     await ververs()
+    const uitnodiging = localStorage.getItem('uitnodiging')
+    if (uitnodiging) return navigateTo(`/uitnodiging/${encodeURIComponent(uitnodiging)}`)
     const { ssrKoppelen } = antwoord.value as { ssrKoppelen: boolean }
     await navigateTo(ssrKoppelen && !localStorage.getItem('ssr-later') ? '/ssr-profiel' : '/')
   }

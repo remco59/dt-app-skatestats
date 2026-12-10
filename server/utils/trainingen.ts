@@ -23,18 +23,20 @@ function voegToe(tx: Tx, eigenaarId: number, i: Inhoud, extra: { isTemplate?: bo
   return t.id
 }
 
-type Plan = { datum: string, tijd: string | null, weken: number }
-/**
- * Maakt een training en plant hem in, eventueel een aantal weken achter elkaar (K19).
- * Opslaan als template maakt een aparte kopie (ADR-022). Geeft het id van de eerste toewijzing.
- */
-export function maakTraining(db: Db, schaatserId: number, inhoud: Inhoud, plan: Plan, template?: { gedeeld: boolean }): number {
+export type Plan = { schaatserId: number, datum: string, tijd: string | null }
+
+/** Plant een training in voor een of meer schaatsers, eventueel een aantal weken achter elkaar (K19). Geeft de ids. */
+export function wijsToe(tx: Db | Tx, trainingId: number, plannen: Plan[], weken: number): number[] {
+  return plannen.flatMap(p => Array.from({ length: weken }, (_, week) => tx.insert(trainingstoewijzing)
+    .values({ ...p, trainingId, datum: plusDagen(p.datum, week * 7) }).returning().get().id))
+}
+
+/** Maakt een training en plant hem in. Opslaan als template maakt een aparte kopie (ADR-022). */
+export function maakTraining(db: Db, eigenaarId: number, inhoud: Inhoud, plannen: Plan[], weken: number, template?: { gedeeld: boolean }) {
   return db.transaction((tx) => {
-    const trainingId = voegToe(tx, schaatserId, inhoud)
-    if (template) voegToe(tx, schaatserId, inhoud, { isTemplate: true, gedeeld: template.gedeeld })
-    const ids = Array.from({ length: plan.weken }, (_, week) => tx.insert(trainingstoewijzing)
-      .values({ trainingId, schaatserId, datum: plusDagen(plan.datum, week * 7), tijd: plan.tijd }).returning().get().id)
-    return ids[0]!
+    const trainingId = voegToe(tx, eigenaarId, inhoud)
+    if (template) voegToe(tx, eigenaarId, inhoud, { isTemplate: true, gedeeld: template.gedeeld })
+    return { trainingId, toewijzingen: wijsToe(tx, trainingId, plannen, weken) }
   })
 }
 
@@ -61,5 +63,5 @@ export function toewijzingen(db: Db, schaatserId: number, ...voorwaarden: Parame
     .from(trainingstoewijzing).innerJoin(training, eq(training.id, trainingstoewijzing.trainingId)).leftJoin(gebruiker, eq(gebruiker.id, training.eigenaarId))
     .where(and(eq(trainingstoewijzing.schaatserId, schaatserId), ...voorwaarden))
     .orderBy(asc(trainingstoewijzing.datum), asc(trainingstoewijzing.tijd), asc(trainingstoewijzing.id)).all()
-    .map(({ eigenaarId, voornaam, achternaam, ...t }) => ({ ...t, eigen: eigenaarId === schaatserId, maker: [voornaam, achternaam].filter(Boolean).join(' ') }))
+    .map(({ voornaam, achternaam, eigenaarId, ...t }) => ({ ...t, eigenaarId, eigen: eigenaarId === schaatserId, maker: [voornaam, achternaam].filter(Boolean).join(' ') }))
 }
