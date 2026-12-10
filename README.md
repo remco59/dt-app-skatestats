@@ -30,6 +30,7 @@ Voor gebruik buiten ontwikkeling: kopieer `.env.example` naar `.env` en vul `NUX
 - Openbaar profiel per schaatser (/s/naam-nummer), zoeken zonder account, privacy-instellingen
 - Supporters: favorieten volgen en hun wedstrijden bekijken
 - Trainingen per week: maken, herhalen, afvinken, en templates
+- Hulppagina per rol (korte versie van de handleiding in docs/)
 - Doelen per afstand, met een realistische tijd (een eigen, niet gevalideerde schatting)
 
 Testen: `npm test`.

@@ -6,9 +6,9 @@ watch(() => route.fullPath, () => { open.value = false })
 
 // Onderdelen zonder `naar` zijn nog niet gebouwd.
 const MENU: Record<Rol, { tekst: string, naar?: string, ook?: string }[]> = {
-  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen', naar: '/trainingen' }, { tekst: 'Doelen', naar: '/doelen' }, { tekst: 'Mijn trainers', naar: '/mijn-trainers' }, { tekst: 'Privacy-instellingen', naar: '/privacy' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }],
-  trainer: [{ tekst: 'Dashboard', naar: '/', ook: '/trainer/schaatsers' }, { tekst: 'Trainingen', naar: '/trainer/trainingen' }, { tekst: 'Nieuwe training', naar: '/trainer/nieuwe-training' }, { tekst: 'Nieuwe wedstrijd', naar: '/trainer/nieuwe-wedstrijd' }, { tekst: 'Schaatser uitnodigen', naar: '/trainer/uitnodigen' }],
-  supporter: [{ tekst: 'Mijn favorieten', naar: '/', ook: '/s' }, { tekst: 'Zoeken', naar: '/zoeken' }],
+  schaatser: [{ tekst: 'Dashboard', naar: '/' }, { tekst: 'Wedstrijden', naar: '/wedstrijden' }, { tekst: 'Trainingen', naar: '/trainingen' }, { tekst: 'Doelen', naar: '/doelen' }, { tekst: 'Mijn trainers', naar: '/mijn-trainers' }, { tekst: 'Privacy-instellingen', naar: '/privacy' }, { tekst: 'SSR-profiel', naar: '/ssr-profiel' }, { tekst: 'Hulp', naar: '/hulp' }],
+  trainer: [{ tekst: 'Dashboard', naar: '/', ook: '/trainer/schaatsers' }, { tekst: 'Trainingen', naar: '/trainer/trainingen' }, { tekst: 'Nieuwe training', naar: '/trainer/nieuwe-training' }, { tekst: 'Nieuwe wedstrijd', naar: '/trainer/nieuwe-wedstrijd' }, { tekst: 'Schaatser uitnodigen', naar: '/trainer/uitnodigen' }, { tekst: 'Hulp', naar: '/hulp' }],
+  supporter: [{ tekst: 'Mijn favorieten', naar: '/', ook: '/s' }, { tekst: 'Zoeken', naar: '/zoeken' }, { tekst: 'Hulp', naar: '/hulp' }],
 }
 
 async function wissel(rol: Rol) {
@@ -54,7 +54,7 @@ async function uitloggen() {
   <div v-else class="gast">
     <header class="balk">
       <NuxtLink to="/zoeken" class="merk">SkateStats</NuxtLink>
-      <NuxtLink to="/inloggen" class="knop tweede inlog">Inloggen</NuxtLink>
+      <span class="rechts"><NuxtLink to="/hulp">Hulp</NuxtLink><NuxtLink to="/inloggen" class="knop tweede inlog">Inloggen</NuxtLink></span>
     </header>
     <main><slot /></main>
   </div>
@@ -64,6 +64,7 @@ async function uitloggen() {
 .klein { font-size: .85rem; }
 .gast main { max-width: 52rem; margin: 0 auto; }
 .inlog { width: auto; padding: .45rem 1rem; }
+.rechts { display: flex; align-items: center; gap: 1rem; }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .merk { font-size: 1.25rem; color: var(--tekst); text-decoration: none; }
 .balk { display: flex; justify-content: space-between; align-items: center; padding: .6rem 1.25rem; border-bottom: 4px solid var(--accent); }
