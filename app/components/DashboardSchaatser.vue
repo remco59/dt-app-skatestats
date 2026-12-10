@@ -29,9 +29,10 @@ if (error.value?.statusCode === 401) await navigateTo('/inloggen')
       <section class="trainingen">
         <h2>Mijn open trainingen</h2>
         <ul v-if="data.trainingen.length" class="rijen">
-          <li v-for="t in data.trainingen" :key="t.id"><span>{{ t.naam }}</span><span class="zacht">{{ toonDatum(t.datum, true) }}</span></li>
+          <li v-for="t in data.trainingen" :key="t.id"><NuxtLink :to="`/trainingen/${t.id}`" class="rijlink">{{ t.naam }}</NuxtLink><span class="zacht">{{ toonDatum(t.datum, true) }}</span></li>
         </ul>
         <p v-else class="zacht">Geen open trainingen.</p>
+        <NuxtLink to="/trainingen">Alle trainingen</NuxtLink>
       </section>
       <section class="resultaten">
         <h2>Laatste resultaten</h2>

@@ -9,7 +9,9 @@ import { leesSsrLink, leesSsrTijd, zoekAchternamen } from '../server/utils/ssr'
 import { beantwoordVraag, wijzigKoppeling } from '../server/utils/ritten'
 import { basisPerAfstand, berekenRealistisch, haalRealistisch, metHerberekening } from '../server/utils/doelen'
 import { berekenBasis, eindeSeizoen, realistischeTijd, seizoen } from '../shared/utils/realistisch'
-import { leesTijd, toonDatum, toonTijd, toonVerschil } from '../shared/utils/tijd'
+import { maakTraining, onderdelenVan, toewijzingen, verwijderToewijzing, wijzigInhoud } from '../server/utils/trainingen'
+import { leesDuur, toonOnderdeel } from '../shared/utils/training'
+import { maandagVan, plusDagen, leesTijd, toonDatum, toonTijd, toonVerschil } from '../shared/utils/tijd'
 import { berekenRondes, meetpunten } from '../shared/utils/verval'
 
 function maakDb() {
@@ -157,4 +159,32 @@ test('realistisch doel: opslaan, opnieuw berekenen en verlopen doel', () => {
   assert.equal(opgeslagen().length, aantal)
   metHerberekening(db, 1, () => db.delete(schema.rit).run())
   assert.equal(haal('2027-07-02'), null)
+})
+
+test('weken en onderdelen', () => {
+  assert.equal(maandagVan('2026-12-13'), '2026-12-07') // zondag
+  assert.equal(maandagVan('2026-12-07'), '2026-12-07')
+  assert.equal(plusDagen('2026-10-24', 7), '2026-10-31') // over de wintertijd heen
+  const o = (x = {}) => toonOnderdeel({ naam: 'x', herhalingen: null, afstandM: null, duurS: null, rustS: null, ...x })
+  assert.equal(o({ herhalingen: 8, afstandM: 400, rustS: 120 }), '8 x 400 m, 2 min rust')
+  assert.equal(o({ duurS: 90 }), '1:30 min')
+  assert.equal(o({ herhalingen: 20 }), '20 x')
+  assert.equal(o(), '')
+  assert.equal(leesDuur('2:00'), 120)
+  assert.equal(leesDuur('2'), undefined)
+})
+test('training herhalen, als template bewaren, wijzigen en verwijderen', () => {
+  const db = maakDb()
+  const ingebakken = db.select().from(schema.training).all()
+  assert.deepEqual(ingebakken.map(t => [t.naam, onderdelenVan(db, t.id).length]), [['Duurtraining', 3], ['Intervallen 400 m', 3], ['Sprint', 4]])
+  const inhoud = { naam: 'Tempo', omschrijving: '', onderdelen: [{ naam: 'A', herhalingen: 8, afstandM: 400, duurS: null, rustS: 120 }] }
+  maakTraining(db, 1, inhoud, { datum: '2026-12-10', tijd: null, weken: 3 }, { gedeeld: false })
+  assert.deepEqual(toewijzingen(db, 1).map(t => [t.datum, t.eigen]), [['2026-12-10', true], ['2026-12-17', true], ['2026-12-24', true]])
+  const template = db.select().from(schema.training).all().at(-1)!
+  assert.deepEqual([template.isTemplate, template.gedeeld, onderdelenVan(db, template.id).length], [true, false, 1])
+  const [t] = toewijzingen(db, 1)
+  wijzigInhoud(db, t!.trainingId, { ...inhoud, naam: 'Anders', onderdelen: [] })
+  assert.equal(onderdelenVan(db, template.id).length, 1) // het template is een kopie
+  for (const x of toewijzingen(db, 1)) verwijderToewijzing(db, x.id)
+  assert.equal(db.select().from(schema.training).all().length, 4) // alleen nog de templates
 })

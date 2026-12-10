@@ -22,6 +22,13 @@
       "when": 1796912018125,
       "tag": "0002_koppeling_ongedaan",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796913323753,
+      "tag": "0003_ingebakken_templates",
+      "breakpoints": true
     }
   ]
 }

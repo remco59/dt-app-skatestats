@@ -15,6 +15,9 @@ export function toonDatum(datum: string, metDag = false): string {
   return `${dag}${d} ${MAANDEN[m - 1]}${j === new Date().getFullYear() ? '' : ` ${j}`}`
 }
 
+/** "2026-11-09" wordt "ma 9". */
+export const toonDag = (datum: string) => `${DAGEN[new Date(Date.parse(datum)).getUTCDay()]} ${Number(datum.slice(8))}`
+
 /** Verschil in honderdsten met teken: 120 wordt "+1.20". */
 export function toonVerschil(h: number): string {
   return `${h > 0 ? '+' : h < 0 ? '-' : ''}${toonTijd(Math.abs(h))}`
@@ -36,3 +39,10 @@ export function datumVan(d: Date): string {
 
 /** De datum van vandaag als JJJJ-MM-DD. */
 export const vandaag = () => datumVan(new Date())
+
+/** Telt dagen bij een datum op; rekent in UTC, zodat zomertijd geen dag verschuift. */
+export function plusDagen(datum: string, dagen: number): string {
+  return new Date(Date.parse(datum) + dagen * 86400000).toISOString().slice(0, 10)
+}
+/** De maandag van de week waarin de datum valt. */
+export const maandagVan = (datum: string) => plusDagen(datum, -((new Date(Date.parse(datum)).getUTCDay() + 6) % 7))
