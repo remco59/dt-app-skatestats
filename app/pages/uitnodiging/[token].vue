@@ -32,7 +32,7 @@ async function reageer(accepteren: boolean) {
     await $fetch('/api/rol', { method: 'PUT', body: { rol: 'schaatser' } }).catch(() => {})
     await ververs()
   }
-  await navigateTo('/mijn-trainers')
+  await navigateTo('/instellingen/trainers')
 }
 </script>
 

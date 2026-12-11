@@ -1,14 +1,21 @@
 <script setup lang="ts">
 // Scherm 2 en D2
-const { data, error } = await useFetch('/api/dashboard/schaatser')
+const { data, error, refresh } = await useFetch('/api/dashboard/schaatser')
 if (error.value?.statusCode === 401) await navigateTo('/inloggen')
+// Na het inloggen opent het koppelvenster over het dashboard (K65).
+const route = useRoute()
+const koppelen = computed(() => 'koppelen' in route.query)
+async function koppelenKlaar() {
+  await navigateTo('/', { replace: true })
+  await refresh()
+}
 </script>
 
 <template>
   <p v-if="!data" class="fout" role="alert">Je dashboard kon niet worden geladen. Vernieuw de pagina.</p>
   <div v-else class="stapel">
     <h1>Dashboard</h1>
-    <p v-if="!data.gekoppeld" class="melding">Koppel je SSR-profiel om je resultaten te zien. <NuxtLink to="/ssr-profiel">Koppelen</NuxtLink></p>
+    <p v-if="!data.gekoppeld" class="melding">Koppel je SSR-profiel om je resultaten te zien. <NuxtLink to="/?koppelen=1">Koppelen</NuxtLink></p>
     <p v-if="data.vragen.length" class="melding">{{ data.vragen.length === 1 ? 'Bij één resultaat weten we niet bij welke wedstrijd het hoort.' : `Bij ${data.vragen.length} resultaten weten we niet bij welke wedstrijd ze horen.` }} <NuxtLink :to="`/wedstrijden/${data.vragen[0]}`">Bekijken</NuxtLink></p>
     <div class="kolommen">
       <section class="doelen">
@@ -54,6 +61,7 @@ if (error.value?.statusCode === 401) await navigateTo('/inloggen')
       </section>
     </div>
     <BronSsr />
+    <SsrVenster v-if="koppelen" @sluit="koppelenKlaar" />
   </div>
 </template>
 
@@ -73,5 +81,8 @@ tbody td { font-size: 1.1rem; }
 .rijlink:hover { color: var(--accent-tekst); }
 .datum { white-space: nowrap; }
 @media (max-width: 55.99rem) { .wedstrijd { order: 1; } .doelen { order: 0; } .trainingen { order: 2; } .resultaten { order: 3; } }
-@media (min-width: 56rem) { .kolommen { grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; max-width: 70rem; } }
+/* Alleen een heel breed scherm toont meer dan 5 resultaten. */
+@media (max-width: 109.99rem) { .resultaten li:nth-child(n + 6) { display: none; } }
+@media (min-width: 56rem) { .kolommen { grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; } }
+@media (min-width: 110rem) { .kolommen { grid-template-columns: repeat(4, minmax(0, 1fr)); } .doelen { order: 0; } .resultaten { order: 1; } .trainingen { order: 2; } .wedstrijd { order: 3; } }
 </style>

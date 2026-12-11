@@ -58,6 +58,7 @@ async function wedstrijdKlaar() {
 </template>
 
 <style scoped>
+.detail { container-type: inline-size; }
 .knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .knoppen .knop { padding: .65rem .4rem; }
 .filter { display: flex; align-items: center; gap: .8rem; }
@@ -73,6 +74,6 @@ small { display: block; }
   .detailOpen .lijst, .twee:not(.detailOpen) .detail { display: none; }
 }
 @media (min-width: 56rem) {
-  .twee { display: grid; grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr); gap: 3rem; max-width: 84rem; }
+  .twee { display: grid; grid-template-columns: minmax(21rem, 28rem) minmax(0, 1fr); gap: 3rem; }
 }
 </style>

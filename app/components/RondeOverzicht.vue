@@ -5,7 +5,7 @@ const uitkomst = computed(() => berekenRondes(props.afstand, props.eindtijd, pro
 </script>
 
 <template>
-  <div class="stapel">
+  <div class="rondes">
     <div class="schuif">
       <table>
         <thead><tr><th scope="col">Afstand</th><th scope="col">Tijd</th><th scope="col">Ronde</th><th scope="col">Verval</th><th scope="col">Vs gem.</th></tr></thead>
@@ -20,15 +20,17 @@ const uitkomst = computed(() => berekenRondes(props.afstand, props.eindtijd, pro
         </tbody>
       </table>
     </div>
-    <template v-if="uitkomst.gemiddeldVerval !== null">
+    <div v-if="uitkomst.gemiddeldVerval !== null" class="stapel">
       <RondeGrafiek :rondes="uitkomst.rondes.slice(1)" />
       <p>Gemiddeld verval: <strong>{{ toonVerschil(uitkomst.gemiddeldVerval) }} s per ronde</strong></p>
-    </template>
+    </div>
     <p v-else class="zacht">Op deze afstand zijn er te weinig ronden om verval te berekenen.</p>
   </div>
 </template>
 
 <style scoped>
+.rondes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+@container (min-width: 52rem) { .rondes { grid-template-columns: minmax(0, 34rem) minmax(0, 34rem); gap: 2.5rem; } }
 .schuif { overflow-x: auto; }
 table { width: 100%; max-width: 34rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: .45rem .25rem; text-align: right; border-bottom: 1px solid var(--lijn); white-space: nowrap; }

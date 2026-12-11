@@ -124,4 +124,5 @@ button.link { align-self: start; }
   .knoppen { grid-template-columns: 1fr 1fr; max-width: 32rem; }
 }
 @media (min-width: 72rem) { .kolommen { grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; } }
+@media (min-width: 150rem) { .kolommen { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

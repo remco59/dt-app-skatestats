@@ -1,7 +1,5 @@
 <script setup lang="ts">
 // Schermen 15a en 15b
-const { user } = useUserSession()
-if (user.value?.rol !== 'schaatser') await navigateTo('/')
 const { data, refresh } = await useFetch('/api/koppelingen')
 const weg = ref<{ id: number, naam: string }>()
 async function klaar() {
@@ -12,7 +10,7 @@ async function klaar() {
 
 <template>
   <div class="stapel trainers">
-    <h1>Mijn trainers</h1>
+    <h2>Mijn trainers</h2>
     <p v-if="!data" class="fout" role="alert">Je trainers konden niet worden geladen. Vernieuw de pagina.</p>
     <template v-else>
       <p>{{ data.nu.length ? 'Deze trainers zien nu je resultaten, doelen en trainingen.' : 'Je hebt geen trainer. Een trainer kan je uitnodigen met een link.' }}</p>

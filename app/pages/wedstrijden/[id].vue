@@ -56,10 +56,17 @@ async function verwijder() {
           </div>
         </div>
 
-        <section>
-          <h2>Resultaat</h2>
-          <p class="tijd groot">{{ toonTijd(rit.eindtijd!) }}</p>
-        </section>
+        <div class="stapel gereden-blok">
+        <div class="boven">
+          <section>
+            <h2>Resultaat</h2>
+            <p class="uitslag"><span class="tijd groot">{{ toonTijd(rit.eindtijd!) }}</span><span v-if="rit.records?.pr" class="badge pr">PR</span><span v-else-if="rit.records?.sb" class="badge sb">SB</span></p>
+          </section>
+          <section v-if="rit.records">
+            <h2>PR en SB</h2>
+            <RecordVergelijking :tijd="rit.eindtijd!" :records="rit.records" />
+          </section>
+        </div>
 
         <section v-if="heeftPunten">
           <h2>Tussentijden</h2>
@@ -72,6 +79,7 @@ async function verwijder() {
             <button class="knop smal" @click="formulier = 'tussentijden'">Tussentijden invullen</button>
           </template>
         </section>
+        </div>
 
         <button v-if="rit.bron === 'ssr'" class="knop tweede smal" @click="formulier = 'koppeling'">Koppeling aanpassen</button>
         <template v-else>
@@ -97,6 +105,14 @@ async function verwijder() {
 <style scoped>
 section { display: flex; flex-direction: column; gap: .6rem; }
 .smal { max-width: 20rem; }
+.boven { display: grid; gap: 1rem; }
+@container (min-width: 44rem) { .boven { grid-template-columns: auto minmax(0, 34rem); gap: 3rem; } }
+@container (min-width: 100rem) {
+  .gereden-blok { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem; align-items: start; }
+  .boven { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+.uitslag { display: flex; align-items: center; gap: .8rem; }
+.uitslag .badge { font-size: 1rem; }
 .groot { font-size: 2.6rem; line-height: 1.1; }
 .label { padding: .25rem .7rem; border-radius: 99px; font-weight: 700; font-size: .85rem; background: var(--vlak); }
 .label.gereden { background: var(--accent); color: var(--op-accent); }

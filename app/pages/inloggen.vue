@@ -12,7 +12,7 @@ async function inloggen() {
     const uitnodiging = localStorage.getItem('uitnodiging')
     if (uitnodiging) return navigateTo(`/uitnodiging/${encodeURIComponent(uitnodiging)}`)
     const { ssrKoppelen } = antwoord.value as { ssrKoppelen: boolean }
-    await navigateTo(ssrKoppelen && !localStorage.getItem('ssr-later') ? '/ssr-profiel' : '/')
+    await navigateTo(ssrKoppelen && !localStorage.getItem('ssr-later') ? '/?koppelen=1' : '/')
   }
   else if (fout.value?.data?.data?.nietBevestigd) {
     mailadres.value = f.email

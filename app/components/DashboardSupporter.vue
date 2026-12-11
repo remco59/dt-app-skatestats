@@ -31,8 +31,8 @@ const rit = ref<{ id: number, schaatserId: number }>()
 </template>
 
 <style scoped>
-.supporter { max-width: 34rem; }
-ul { list-style: none; margin: 0; padding: 0; }
+.supporter > .knop, .supporter > .tabs { max-width: 34rem; }
+ul { list-style: none; margin: 0; padding: 0; max-width: 48rem; }
 li { border-bottom: 1px solid var(--lijn); }
 .rij { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem .25rem; border: 0; background: none; text-align: left; cursor: pointer; }
 .rij:hover { background: var(--vlak); }

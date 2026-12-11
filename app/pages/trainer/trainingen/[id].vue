@@ -42,7 +42,8 @@ async function kopieKlaar(nieuw: number) {
       <h1>{{ t.naam }}</h1>
       <p v-if="t.omschrijving" class="omschrijving">{{ t.omschrijving }}</p>
       <p v-if="fout" class="fout" role="alert">{{ fout }}</p>
-      <OnderdelenLijst :onderdelen="t.onderdelen" />
+      <div class="stapel delen">
+        <OnderdelenLijst :onderdelen="t.onderdelen" />
       <section>
         <h2>Toegewezen schaatsers</h2>
         <p v-if="!t.toewijzingen.length" class="zacht">Deze training is niet (meer) aan een schaatser toegewezen.</p>
@@ -56,6 +57,7 @@ async function kopieKlaar(nieuw: number) {
           </li>
         </ul>
       </section>
+      </div>
       <div class="knoppen">
         <button class="knop tweede" @click="formulier = 'toewijzen'">Toewijzen</button>
         <button class="knop tweede" @click="formulier = 'bewerken'">Bewerken</button>
@@ -81,12 +83,13 @@ async function kopieKlaar(nieuw: number) {
 
 <style scoped>
 .omschrijving { white-space: pre-line; overflow-wrap: anywhere; }
-section { display: flex; flex-direction: column; gap: .4rem; max-width: 34rem; }
+section { display: flex; flex-direction: column; gap: .4rem; max-width: 48rem; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem .25rem; border-bottom: 1px solid var(--lijn); }
 .rechts { text-align: right; }
 .rechts p { display: flex; gap: .8rem; justify-content: flex-end; font-size: .9rem; white-space: nowrap; }
 .klaar { color: var(--accent-tekst); font-weight: 700; }
 .knoppen { display: grid; gap: .6rem; max-width: 20rem; }
+@container (min-width: 60rem) { .delen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; align-items: start; } }
 @media (min-width: 56rem) { .terug { display: none; } }
 </style>

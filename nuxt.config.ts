@@ -14,5 +14,11 @@ export default defineNuxtConfig({
     // NUXT_SESSION_COOKIE_SECURE=false alleen zonder https (thuisnetwerk), anders weigert de browser de cookie.
     session: { maxAge: 60 * 60 * 24 * 14, cookie: { secure: true } },
   },
+  // Oude adressen van voor Instellingen (K64)
+  routeRules: {
+    '/mijn-trainers': { redirect: '/instellingen/trainers' },
+    '/privacy': { redirect: '/instellingen/privacy' },
+    '/ssr-profiel': { redirect: '/?koppelen=1' },
+  },
   nitro: { externals: { external: ['better-sqlite3'] } },
 })

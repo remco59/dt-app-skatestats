@@ -13,6 +13,7 @@ import { maakTraining, onderdelenVan, toewijzingen, verwijderToewijzing, wijzigI
 import { actieveKoppeling, beantwoordUitnodiging, beeindigKoppeling, maakUitnodiging, schaatsersVan, trainersVan, zoekUitnodiging } from '../server/utils/koppelingen'
 import { leesDuur, toonOnderdeel } from '../shared/utils/training'
 import { maandagVan, plusDagen, leesTijd, toonDatum, toonTijd, toonVerschil } from '../shared/utils/tijd'
+import { berekenRecords } from '../shared/utils/records'
 import { berekenRondes, meetpunten } from '../shared/utils/verval'
 
 function maakDb() {
@@ -237,4 +238,18 @@ test('openbaar profiel: standaard alleen resultaten, de rest na aanzetten', asyn
   assert.deepEqual([p.afstanden[0]!.doel, p.geboortedatum], [7700, '2000-01-01'])
   assert.equal(zoekSchaatsers(db as never, 'a b').length, 1)
   assert.equal(zoekSchaatsers(db as never, 'x').length, 0)
+})
+
+test('PR en SB: vergeleken met de tijden van toen', () => {
+  const r = (id: number, datum: string, eindtijd: number, afstand = 500) => ({ id, datum, eindtijd, afstand })
+  const x = berekenRecords([r(5, '2026-10-01', 5700), r(1, '2025-10-01', 5800), r(2, '2025-11-01', 5600), r(3, '2025-12-01', 5650), r(4, '2025-12-01', 5500), r(6, '2026-10-08', 5650), r(7, '2026-10-08', 9000, 1000)])
+  const kort = (id: number) => [x.get(id)!.pr, x.get(id)!.sb, x.get(id)!.vorigePr?.tijd ?? null, x.get(id)!.vorigeSb?.tijd ?? null]
+  assert.deepEqual(kort(1), [true, true, null, null]) // eerste tijd
+  assert.deepEqual(kort(2), [true, true, 5800, 5800]) // blijft een PR, ook al is hij later verbeterd
+  assert.deepEqual(kort(4), [true, true, 5600, 5600]) // snelste van de dag
+  assert.deepEqual(kort(3), [false, false, 5500, 5500]) // zelfde dag, langzamer
+  assert.deepEqual(kort(5), [false, true, 5500, null]) // eerste van het nieuwe seizoen
+  assert.deepEqual(kort(6), [false, true, 5500, 5700])
+  assert.deepEqual(kort(7), [true, true, null, null]) // andere afstand
+  assert.equal(berekenRecords([r(1, '2025-10-01', 5800), r(2, '2025-11-01', 5800)]).get(2)!.pr, false) // evenaren telt niet
 })

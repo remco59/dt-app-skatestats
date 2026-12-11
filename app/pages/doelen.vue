@@ -68,7 +68,7 @@ li a.gekozen { box-shadow: inset 4px 0 var(--accent); }
   .detailOpen .lijst, .twee:not(.detailOpen) .detail { display: none; }
 }
 @media (min-width: 56rem) {
-  .twee { display: grid; grid-template-columns: minmax(19rem, 24rem) minmax(0, 1fr); gap: 3rem; max-width: 76rem; }
-  .detail { position: sticky; top: 2rem; align-self: start; }
+  .twee { display: grid; grid-template-columns: minmax(21rem, 28rem) minmax(0, 1fr); gap: 3rem; }
+  .detail { position: sticky; top: 2rem; align-self: start; container-type: inline-size; }
 }
 </style>

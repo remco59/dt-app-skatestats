@@ -26,7 +26,7 @@ async function zoek() {
 </template>
 
 <style scoped>
-.zoeken { max-width: 34rem; }
+.zoeken > form { max-width: 34rem; }
 .rij { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: end; }
 .rij .knop { width: auto; padding-inline: 1.2rem; }
 </style>

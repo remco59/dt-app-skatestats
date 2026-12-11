@@ -15,7 +15,7 @@ defineProps<{ schaatsers: { id: number, naam: string, slug: string, laatste: { a
 </template>
 
 <style scoped>
-ul { list-style: none; margin: 0; padding: 0; }
+ul { list-style: none; margin: 0; padding: 0; max-width: 48rem; }
 a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem .5rem; border-bottom: 1px solid var(--lijn); color: var(--tekst); text-decoration: none; font-weight: 400; }
 a:hover { background: var(--vlak); }
 small { display: block; }

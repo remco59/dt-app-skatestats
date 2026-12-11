@@ -46,20 +46,24 @@ async function verwijder() {
         <p class="zacht">{{ t.eigen ? 'eigen training' : `van ${t.maker}` }}</p>
       </div>
       <p v-if="melding" class="fout" role="alert">{{ melding }}</p>
-      <div class="wanneer">
-        <div><p class="zacht">Datum en tijd</p><p><strong>{{ [toonDatum(t.datum, true), t.tijd].filter(Boolean).join(' · ') }}</strong></p></div>
-        <button class="link" @click="formulier = 'planning'">Wijzigen</button>
-      </div>
-      <section v-if="t.omschrijving">
-        <h2>Omschrijving</h2>
-        <p class="omschrijving">{{ t.omschrijving }}</p>
-      </section>
-      <OnderdelenLijst :onderdelen="t.onderdelen" />
-      <label class="keuze gedaan"><input type="checkbox" :checked="t.status === 'afgevinkt'" @change="vink"><strong>Gedaan</strong></label>
-      <div class="knoppen">
-        <button v-if="t.eigen" class="knop tweede" @click="formulier = 'bewerken'">Bewerken</button>
-        <button class="knop tweede" @click="formulier = 'kopie'">Kopie maken</button>
-        <button v-if="t.eigen" class="knop tweede" @click="formulier = 'verwijderen'">Verwijderen</button>
+      <div class="stapel delen">
+        <div class="links">
+          <div class="wanneer">
+            <div><p class="zacht">Datum en tijd</p><p><strong>{{ [toonDatum(t.datum, true), t.tijd].filter(Boolean).join(' · ') }}</strong></p></div>
+            <button class="link" @click="formulier = 'planning'">Wijzigen</button>
+          </div>
+          <section v-if="t.omschrijving">
+            <h2>Omschrijving</h2>
+            <p class="omschrijving">{{ t.omschrijving }}</p>
+          </section>
+          <label class="keuze gedaan"><input type="checkbox" :checked="t.status === 'afgevinkt'" @change="vink"><strong>Gedaan</strong></label>
+          <div class="knoppen">
+            <button v-if="t.eigen" class="knop tweede" @click="formulier = 'bewerken'">Bewerken</button>
+            <button class="knop tweede" @click="formulier = 'kopie'">Kopie maken</button>
+            <button v-if="t.eigen" class="knop tweede" @click="formulier = 'verwijderen'">Verwijderen</button>
+          </div>
+        </div>
+        <OnderdelenLijst :onderdelen="t.onderdelen" />
       </div>
 
       <PlanningFormulier v-if="formulier === 'planning'" :url="`/api/trainingen/${t.id}/planning`" :datum="t.datum" :tijd="t.tijd" @sluit="formulier = undefined" @klaar="verplaatst" />
@@ -77,11 +81,16 @@ async function verwijder() {
 </template>
 
 <style scoped>
-.wanneer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 28rem; padding: .7rem .9rem; background: var(--vlak); border-radius: var(--straal); }
+.wanneer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 48rem; padding: .7rem .9rem; background: var(--vlak); border-radius: var(--straal); }
 section { display: flex; flex-direction: column; gap: .4rem; }
 .omschrijving { white-space: pre-line; overflow-wrap: anywhere; }
 .gedaan { align-self: start; font-size: 1.1rem; }
 .gedaan input { width: 1.5rem; height: 1.5rem; }
 .knoppen { display: grid; gap: .6rem; max-width: 20rem; }
+/* Op een smal scherm staan de onderdelen boven Gedaan en de knoppen (12b). */
+.links { display: contents; }
+.gedaan, .delen .knoppen { order: 1; }
+@container (min-width: 60rem) { .links { display: flex; flex-direction: column; gap: 1rem; } }
+@container (min-width: 60rem) { .delen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; align-items: start; } }
 @media (min-width: 56rem) { .terug { display: none; } }
 </style>

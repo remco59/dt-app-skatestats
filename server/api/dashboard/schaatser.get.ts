@@ -4,7 +4,7 @@ import { rit, schaatser } from '../../database/schema'
 export default defineEventHandler(async (event) => {
   const g = await vereisRol(event, 'schaatser')
   const db = useDb()
-  const o = overzichtVan(g.id)
+  const o = overzichtVan(g.id, 12)
   return {
     gekoppeld: !!db.select().from(schaatser).where(eq(schaatser.gebruikerId, g.id)).get()?.ssrSkaterId,
     // Resultaten waarbij de app wil weten of het dezelfde rit is als een eigen rit

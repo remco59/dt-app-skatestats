@@ -37,36 +37,40 @@ async function favoriet() {
         <button v-if="p.favoriet !== null" class="knop tweede ster" :aria-pressed="p.favoriet" @click="favoriet">{{ p.favoriet ? '★ Favoriet' : '☆ Favoriet maken' }}</button>
       </div>
       <p v-if="fout" class="fout" role="alert">{{ fout }}</p>
-      <section>
-        <h2>Per afstand</h2>
-        <table v-if="p.afstanden.length">
-          <thead><tr><th scope="col">Afstand</th><th scope="col">Beste</th><th v-if="metDoel" scope="col">Doel</th><th v-if="metRealistisch" scope="col">Realistisch</th></tr></thead>
-          <tbody>
-            <tr v-for="a in p.afstanden" :key="a.afstand">
-              <th scope="row">{{ a.afstand }} m</th>
-              <td class="tijd">{{ a.beste ? toonTijd(a.beste) : '–' }}</td>
-              <td v-if="metDoel" class="tijd zacht">{{ a.doel ? toonTijd(a.doel) : '–' }}</td>
-              <td v-if="metRealistisch" class="tijd zacht">{{ a.realistisch ? toonTijd(a.realistisch) : '–' }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p v-else class="zacht">Nog geen resultaten.</p>
-      </section>
-      <section v-if="p.resultaten.length">
-        <h2>Laatste resultaten</h2>
-        <ul>
-          <li v-for="r in p.resultaten.slice(0, aantal)" :key="r.id"><button class="rij" @click="ritId = r.id"><span>{{ r.afstand }} m · <span class="tijd">{{ toonTijd(r.tijd!) }}</span></span><span class="zacht">{{ toonDatum(r.datum) }} ›</span></button></li>
-        </ul>
-        <button v-if="p.resultaten.length > aantal" class="link" @click="aantal += 20">Meer tonen</button>
-        <BronSsr v-if="p.resultaten.some(r => r.bron === 'ssr')" />
-      </section>
+      <div class="delen">
+        <section>
+          <h2>Per afstand</h2>
+          <table v-if="p.afstanden.length">
+            <thead><tr><th scope="col">Afstand</th><th scope="col">Beste</th><th v-if="metDoel" scope="col">Doel</th><th v-if="metRealistisch" scope="col">Realistisch</th></tr></thead>
+            <tbody>
+              <tr v-for="a in p.afstanden" :key="a.afstand">
+                <th scope="row">{{ a.afstand }} m</th>
+                <td class="tijd">{{ a.beste ? toonTijd(a.beste) : '–' }}</td>
+                <td v-if="metDoel" class="tijd zacht">{{ a.doel ? toonTijd(a.doel) : '–' }}</td>
+                <td v-if="metRealistisch" class="tijd zacht">{{ a.realistisch ? toonTijd(a.realistisch) : '–' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-else class="zacht">Nog geen resultaten.</p>
+        </section>
+        <section v-if="p.resultaten.length">
+          <h2>Laatste resultaten</h2>
+          <ul>
+            <li v-for="r in p.resultaten.slice(0, aantal)" :key="r.id"><button class="rij" @click="ritId = r.id"><span>{{ r.afstand }} m · <span class="tijd">{{ toonTijd(r.tijd!) }}</span></span><span class="zacht">{{ toonDatum(r.datum) }} ›</span></button></li>
+          </ul>
+          <button v-if="p.resultaten.length > aantal" class="link" @click="aantal += 20">Meer tonen</button>
+          <BronSsr v-if="p.resultaten.some(r => r.bron === 'ssr')" />
+        </section>
+      </div>
       <RitVenster v-if="ritId" :url="`/api/profiel/${p.id}/ritten/${ritId}`" @sluit="ritId = undefined" />
     </template>
   </div>
 </template>
 
 <style scoped>
-.profiel { max-width: 36rem; }
+.profiel { max-width: 110rem; }
+.delen { display: grid; gap: 1.5rem; }
+@media (min-width: 72rem) { .delen { grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; } }
 .kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem; }
 .ster { width: auto; padding: .5rem .9rem; }
 .ster[aria-pressed='true'] { border-color: var(--accent); color: var(--accent-tekst); }

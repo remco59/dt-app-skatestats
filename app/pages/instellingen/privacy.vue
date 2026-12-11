@@ -1,7 +1,5 @@
 <script setup lang="ts">
 // Scherm 14
-const { user } = useUserSession()
-if (user.value?.rol !== 'schaatser') await navigateTo('/')
 const { data } = await useFetch('/api/privacy')
 const f = reactive({ ...data.value?.instellingen ?? Object.fromEntries(ONDERDELEN.map(o => [o, false])) } as Record<ProfielOnderdeel, boolean>)
 const { bezig, melding, verstuur } = useFormulier()
@@ -23,7 +21,7 @@ async function kopieer() {
 
 <template>
   <div class="stapel privacy">
-    <h1>Privacy</h1>
+    <h2>Privacy</h2>
     <p v-if="!data" class="fout" role="alert">Je instellingen konden niet worden geladen. Vernieuw de pagina.</p>
     <form v-else class="stapel" novalidate @submit.prevent="opslaan">
       <fieldset>
@@ -50,7 +48,7 @@ async function kopieer() {
 </template>
 
 <style scoped>
-.privacy { max-width: 30rem; }
+.privacy { max-width: 34rem; }
 fieldset { border: 0; padding: 0; margin: 0; }
 legend { font-weight: 700; margin-bottom: .4rem; }
 .schakel { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem .25rem; border-bottom: 1px solid var(--lijn); cursor: pointer; }
