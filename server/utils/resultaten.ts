@@ -65,6 +65,8 @@ export async function haalResultaten(ssrId: string, schaatsers: number[]) {
     // Tijdens het ophalen kan iemand een ander profiel hebben gekozen.
     const nog = db.select().from(schaatser).where(and(eq(schaatser.gebruikerId, id), eq(schaatser.ssrSkaterId, ssrId))).get()
     if (nog) aantal += metHerberekening(db, id, () => verwerkResultaten(db, id, resultaten))
+    // Tussentijden zijn een extraatje: lukt het ophalen niet, dan komt het bij de volgende ronde.
+    if (nog) await vulTussentijden(db, id).catch(e => console.error(`Tussentijden ophalen mislukt voor gebruiker ${id}:`, (e as Error).message))
   }
   return aantal
 }
