@@ -1,0 +1,13 @@
+# Start op Unraid vanuit /mnt/user/appdata/skatestats-dt met: docker compose up -d --build
+services:
+  skatestats-dt:
+    build: .
+    image: skatestats-dt:latest
+    container_name: skatestats-dt
+    restart: unless-stopped
+    user: "99:100" # nobody:users, zoals de andere apps op Unraid
+    env_file: ./.env
+    ports:
+      - "8093:3000"
+    volumes:
+      - ./data:/app/data

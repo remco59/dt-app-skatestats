@@ -8,7 +8,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     databasePad: './data/skatestats.db', // NUXT_DATABASE_PAD
     siteUrl: 'http://localhost:3000', // NUXT_SITE_URL, voor de links in e-mails
-    session: { maxAge: 60 * 60 * 24 * 14 }, // 14 dagen ingelogd; de versleuteling gebruikt NUXT_APP_SECRET uit .env
+    resendKey: '', // NUXT_RESEND_KEY; leeg = e-mails alleen in de logs
+    mailVan: 'SkateStats <onboarding@resend.dev>', // NUXT_MAIL_VAN, afzender bij Resend
+    // 14 dagen ingelogd; de versleuteling gebruikt NUXT_APP_SECRET uit .env.
+    // NUXT_SESSION_COOKIE_SECURE=false alleen zonder https (thuisnetwerk), anders weigert de browser de cookie.
+    session: { maxAge: 60 * 60 * 24 * 14, cookie: { secure: true } },
   },
   nitro: { externals: { external: ['better-sqlite3'] } },
 })

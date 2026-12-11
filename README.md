@@ -15,7 +15,13 @@ npm run dev
 
 Open daarna http://localhost:3000. De database komt vanzelf in `data/`.
 
-E-mails worden niet echt verstuurd. De links om je account te bevestigen of je wachtwoord te herstellen staan in de terminal.
+E-mails gaan via Resend als `NUXT_RESEND_KEY` in `.env` staat. Zonder sleutel worden ze niet verstuurd en staan de links in de terminal.
+
+## Op de server (Docker)
+
+1. Kopieer de app naar de server, zonder `node_modules`, `.nuxt`, `.output` en `data`.
+2. Maak daar een `.env` volgens `.env.example`, met `NUXT_SITE_URL` en, zonder https, `NUXT_SESSION_COOKIE_SECURE=false`.
+3. Start met `docker compose up -d --build`. De app luistert op poort 8093; de database staat in `./data`.
 
 Voor gebruik buiten ontwikkeling: kopieer `.env.example` naar `.env` en vul `NUXT_APP_SECRET` in.
 
