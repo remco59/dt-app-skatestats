@@ -15,6 +15,7 @@
     "@lucide/vue": "^1.90.0",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.4",
     "nuxt": "^4.7.1",
     "nuxt-auth-utils": "^0.6.4",
     "uqr": "^0.1.3",
